@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type Pointe
 import { useTranslation } from 'react-i18next';
 import { geoGraticule10, geoPath } from 'd3-geo';
 import { MAP_H, MAP_W, clampToMap, projection, type Vec2 } from '../sim/geo';
-import { gridRange, pressureAt, sampleGrid, type PressureSystem, type Trough } from '../sim/pressureField';
+import { gridRange, pressureAt, sampleGrid, type Grid, type PressureSystem, type Trough } from '../sim/pressureField';
 import { allIsobars, type Isoline } from '../sim/isobars';
 import { placeSymbols, symbolOutline, FRONT_COLORS, type Front } from '../sim/fronts';
 import { windAt, speed } from '../sim/wind';
@@ -127,14 +127,15 @@ interface IsobarLayerProps {
   fronts: Front[];
   kmPerPx: number;
   view: View;
+  grid?: Grid;
 }
 
-const IsobarLayer = memo(function IsobarLayer({ systems, troughs, fronts, kmPerPx, view }: IsobarLayerProps) {
+const IsobarLayer = memo(function IsobarLayer({ systems, troughs, fronts, kmPerPx, view, grid }: IsobarLayerProps) {
   const lines = useMemo(() => {
-    const g = sampleGrid(systems, troughs);
+    const g = grid ?? sampleGrid(systems, troughs);
     const [lo, hi] = gridRange(g);
     return allIsobars(g, lo, hi);
-  }, [systems, troughs]);
+  }, [systems, troughs, grid]);
   const font = 11 * kmPerPx;
   const labels = useMemo(
     () =>
@@ -303,6 +304,9 @@ export interface ChartSvgProps {
   overlay?: (kmPerPx: number) => ReactNode;
   className?: string;
   compact?: boolean;
+  /** pressure grid from real data; when set, isobars come from it instead of `systems` */
+  grid?: Grid;
+  attribution?: string;
   testId?: string;
   /** zoomed part of the chart; defaults to the whole chart */
   view?: View;
@@ -330,6 +334,8 @@ export function ChartSvg({
   compact,
   testId,
   view = FULL_VIEW,
+  grid,
+  attribution,
 }: ChartSvgProps) {
   const { t } = useTranslation();
   const ref = useRef<SVGSVGElement>(null);
@@ -388,14 +394,14 @@ export function ChartSvg({
       <rect x={-MAP_W / 2} y={-MAP_H / 2} width={MAP_W} height={MAP_H} className="sea" />
       <path d={GRATICULE_PATH} className="graticule" />
       <path d={LAND_PATH} className="land" />
-      <IsobarLayer systems={systems} troughs={troughs} fronts={fronts} kmPerPx={compact ? kmPerPx * 0.8 : kmPerPx} view={view} />
+      <IsobarLayer systems={systems} troughs={troughs} fronts={fronts} kmPerPx={compact ? kmPerPx * 0.8 : kmPerPx} view={view} grid={grid} />
       {showWind && <WindLayer systems={systems} troughs={troughs} kmPerPx={kmPerPx} />}
       <FrontLayer fronts={fronts} kmPerPx={kmPerPx} highlight={highlightFront} onFront={onFront} />
       {showLabels && <CentreMarkers systems={systems} troughs={troughs} kmPerPx={kmPerPx} draggable={draggable} onDragStart={startDrag} />}
       {overlay?.(kmPerPx)}
       {!compact && (
         <text x={view[0] + view[2] - 8 * kmPerPx} y={-view[1] - 8 * kmPerPx} className="attribution" fontSize={10 * kmPerPx}>
-          {t('map.attribution')}
+          {attribution ?? t('map.attribution')}
         </text>
       )}
     </svg>

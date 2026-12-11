@@ -4,7 +4,7 @@ import type { CloudBaseMethod } from '../sim/cloudBase';
 import { defaultCloudBase, type Role } from './roles';
 
 export type Lang = 'tr' | 'en';
-export type ChapterId = 'ch1' | 'ch2' | 'ch3';
+export type ChapterId = 'ch1' | 'ch2' | 'ch3' | 'ch4pilot' | 'ch4mariner' | 'ch4public' | 'ch5';
 
 export interface ChapterProgress {
   best: number;

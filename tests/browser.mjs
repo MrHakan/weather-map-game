@@ -53,6 +53,41 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+// Fake live data for chapter 5: a 25 x 17 grid with one deep low at column 8, row 6 (no network in tests).
+const LIVE_NX = 25;
+const LIVE_NY = 17;
+const LOW = [8, 6];
+function fakeOpenMeteo(time) {
+  return Array.from({ length: LIVE_NX * LIVE_NY }, (_, k) => {
+    const i = k % LIVE_NX;
+    const j = Math.floor(k / LIVE_NX);
+    const p = 1016 - 28 * Math.exp(-((i - LOW[0]) ** 2 + (j - LOW[1]) ** 2) / 6) + 10 * Math.exp(-((i - 18) ** 2 + (j - 12) ** 2) / 12);
+    return { current: { time, pressure_msl: p, temperature_2m: 8, dew_point_2m: 3, wind_speed_10m: 15, wind_direction_10m: 250 } };
+  });
+}
+const FAKE_METAR = {
+  fetched: new Date().toISOString(),
+  stations: [{ id: 'EGLL', name: 'London', lat: 51.48, lon: -0.45, time: 0, t: 9, td: 6, wdir: 230, wspd: 14, p: 1002, raw: 'METAR EGLL 111550Z 23014KT 9999 BKN012 09/06 Q1002' }],
+};
+async function mockLive(page, hoursOld) {
+  const time = new Date(Date.now() - hoursOld * 3600_000).toISOString().slice(0, 13) + ':00';
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: fakeOpenMeteo(time) }));
+  await page.route('https://weather-map-metar.mrhakan.workers.dev/**', (r) => r.fulfill({ json: FAKE_METAR }));
+}
+/** Screen point of an SVG element's own (cx, cy) or of a user-space point inside the same SVG. */
+async function svgPoint(page, selector, offset = [0, 0]) {
+  return page.evaluate(
+    ([sel, off]) => {
+      const el = document.querySelector(sel);
+      const m = el.getScreenCTM();
+      const x = Number(el.getAttribute('cx')) + off[0];
+      const y = Number(el.getAttribute('cy')) + off[1];
+      return { x: x * m.a + y * m.c + m.e, y: x * m.b + y * m.d + m.f };
+    },
+    [selector, offset],
+  );
+}
+
 let browser;
 try {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -216,6 +251,112 @@ try {
     await page.screenshot({ path: join(SHOTS, '09-ch3-done.png') });
   });
 
+  await step('chapter 4 pilot: the direct route hits a Cb, the gap scores well', async () => {
+    await page.goto(`${appUrl}#/ch4`);
+    await page.getByTestId('mission-pilot').waitFor({ timeout: T(10000) });
+    await page.getByTestId('start-play').click();
+    await page.getByTestId('rules-ifr').click();
+    await page.getByTestId('check').click();
+    await page.getByTestId('cb-hit').waitFor({ timeout: T(3000) });
+    await page.getByTestId('retry').click();
+    // waypoint halfway between the first two cells, then climb above the cloud
+    const a = await svgPoint(page, '[data-testid=cb-0] circle');
+    const b = await svgPoint(page, '[data-testid=cb-1] circle');
+    await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
+    await page.getByTestId('alt-slider').fill('10500');
+    await page.screenshot({ path: join(SHOTS, '11-ch4-pilot.png') });
+    await page.getByTestId('check').click();
+    const res = await page.getByTestId('mission-result').textContent();
+    const score = Number(/Score (\d+)/.exec(res)?.[1]);
+    assert(score >= 850, `gap route score: ${res.slice(0, 80)}`);
+    await page.screenshot({ path: join(SHOTS, '12-ch4-pilot-result.png') });
+  });
+
+  await step('chapter 4 mariner: leaving now meets the gale, waiting pays', async () => {
+    await page.getByTestId('mission-mariner').click();
+    await page.getByTestId('start-play').click();
+    await page.getByTestId('check').click();
+    await page.getByTestId('gale-hit').waitFor({ timeout: T(3000) });
+    await page.getByTestId('retry').click();
+    await page.getByTestId('depart-slider').fill('24');
+    await page.getByTestId('chart-time').fill('30');
+    assert((await page.getByTestId('ship').count()) === 1, 'ship drawn at chart time');
+    await page.screenshot({ path: join(SHOTS, '13-ch4-mariner.png') });
+    await page.getByTestId('check').click();
+    const res = await page.getByTestId('mission-result').textContent();
+    assert(Number(/Score (\d+)/.exec(res)?.[1]) >= 700, `voyage score: ${res.slice(0, 80)}`);
+  });
+
+  await step('chapter 4 public: the town forecast is marked', async () => {
+    await page.getByTestId('mission-public').click();
+    await page.getByTestId('start-play').click();
+    await page.getByTestId('sel-ankara-temp').selectOption('colder');
+    await page.getByTestId('sel-van-precip').selectOption('rain');
+    await page.getByTestId('check').click();
+    const res = await page.getByTestId('mission-result').textContent();
+    assert(/Score \d+ \/ 300/.test(res), `town score: ${res}`);
+    assert((await page.locator('[data-testid=form-ankara] .is-right').count()) >= 1, 'right answers marked');
+    await page.getByTestId('show-tomorrow').waitFor({ timeout: T(3000) });
+    await page.screenshot({ path: join(SHOTS, '14-ch4-public.png') });
+  });
+
+  await step("chapter 5: today's chart from (mocked) live data, stale warning and the low hunt", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 }, locale: 'en-US' });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await mockLive(p, 3);
+    await p.goto(appUrl, { waitUntil: 'domcontentloaded' });
+    await p.getByTestId('role-public').click();
+    await p.goto(`${appUrl}#/ch5`);
+    await p.getByTestId('chart-today').waitFor({ timeout: T(10000) });
+    assert(await p.getByTestId('stale').isVisible(), 'stale warning for 3 h old data');
+    assert(/Open-Meteo/.test(await p.getByTestId('chart-today').textContent()), 'attribution on the chart');
+    assert((await p.locator('[data-testid=centre-L]').count()) === 1, 'one low found');
+    await p.locator('[data-station=EGLL] .station-hit').click({ force: true });
+    assert(/EGLL 111550Z/.test(await p.getByTestId('metar-box').textContent()), 'metar text');
+    await p.screenshot({ path: join(SHOTS, '15-ch5-learn.png') });
+    await p.getByTestId('start-play').click();
+    const box = await p.locator('[data-testid=centre-L] text').first().boundingBox();
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const res = await p.getByTestId('today-result').textContent();
+    assert(Number(/Score (\d+)/.exec(res)?.[1]) >= 90, `low hunt: ${res}`);
+    await p.screenshot({ path: join(SHOTS, '16-ch5-play.png') });
+    // fresh data: no warning
+    await p.unrouteAll();
+    await mockLive(p, 0);
+    await p.getByTestId('live-refresh').click();
+    await p.getByTestId('live-bar').waitFor();
+    await p.waitForTimeout(T(300));
+    assert((await p.getByTestId('stale').count()) === 0, 'no stale warning for new data');
+    assert(errs.length === 0, errs.join(' | '));
+    await ctx.close();
+  });
+
+  await step('sandbox: add a low, deepen it, give it fronts and run time', async () => {
+    await page.goto(`${appUrl}#/sandbox`);
+    await page.getByTestId('chart-sandbox').waitFor({ timeout: T(10000) });
+    const before = await page.locator('[data-testid=chart-sandbox] .isobar').count();
+    await page.getByTestId('add-low').click();
+    await page.getByTestId('depth-slider').fill('40');
+    await page.getByTestId('size-slider').fill('600');
+    await page.getByTestId('toggle-fronts').check();
+    const after = await page.locator('[data-testid=chart-sandbox] .isobar').count();
+    assert(after > before, `isobars ${before} -> ${after}`);
+    const fronts = await page.locator('[data-testid=chart-sandbox] .front').count();
+    const pos0 = await page.locator('[data-testid=chart-sandbox] .centre-low').last().getAttribute('transform');
+    await page.getByTestId('sandbox-step').click();
+    const pos1 = await page.locator('[data-testid=chart-sandbox] .centre-low').last().getAttribute('transform');
+    assert(pos0 !== pos1, 'low moved with time');
+    assert(fronts >= 2, `fronts drawn: ${fronts}`);
+    const box = await page.getByTestId('chart-sandbox').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55);
+    assert(/hPa/.test(await page.getByTestId('readout').textContent()), 'readout');
+    await page.screenshot({ path: join(SHOTS, '17-sandbox.png') });
+    await page.getByTestId('remove-system').click();
+    await page.getByTestId('sandbox-reset').click();
+  });
+
   await step('home shows the recorded scores', async () => {
     await page.goto(appUrl);
     const t1 = await page.getByTestId('open-ch3').textContent();
@@ -226,18 +367,23 @@ try {
     assert(errors.length === 0, errors.slice(0, 3).join(' | '));
   });
 
-  await step('phone layout: no horizontal overflow on home and chapter 1', async () => {
+  await step('phone layout: no horizontal overflow, chapter 1 zooms in', async () => {
     const phone = await browser.newContext({ ...devices['Pixel 7'] });
     const p = await phone.newPage();
     await p.goto(appUrl, { waitUntil: 'domcontentloaded' });
     await p.getByTestId('role-public').click();
-    for (const hash of ['', '#/ch1', '#/ch2']) {
+    for (const hash of ['', '#/ch1', '#/ch2', '#/ch4', '#/sandbox']) {
       await p.goto(`${appUrl}${hash}`);
       await p.waitForTimeout(T(400));
       const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert(over <= 1, `overflow ${over}px at ${hash || 'home'}`);
     }
-    await p.screenshot({ path: join(SHOTS, '10-phone-ch2.png'), fullPage: true });
+    await p.screenshot({ path: join(SHOTS, '10-phone-sandbox.png'), fullPage: true });
+    await p.goto(`${appUrl}#/ch1`);
+    const vb = await p.locator('[data-testid=chart-lab]').getAttribute('viewBox');
+    const w = Number(vb.split(/\s+/)[2]);
+    assert(w < 7200, `chapter 1 lab is zoomed on a phone (viewBox width ${w})`);
+    await p.screenshot({ path: join(SHOTS, '18-phone-ch1.png') });
     await phone.close();
   });
 } finally {

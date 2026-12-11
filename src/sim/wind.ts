@@ -13,6 +13,13 @@ export const INFLOW_SEA_DEG = 10;
 export const INFLOW_LAND_DEG = 30;
 export const INFLOW_LAND_RANGE: [number, number] = [10, 45];
 
+/**
+ * Friction also slows the surface wind. Rule of thumb used by the model: about 70 % of the
+ * geostrophic speed over the sea and 50 % over land.
+ */
+export const SURFACE_FACTOR_SEA = 0.7;
+export const SURFACE_FACTOR_LAND = 0.5;
+
 export interface WindVector {
   /** east component, m/s */
   u: number;
@@ -80,7 +87,9 @@ export function windAt(
 ): WindVector {
   const grad = gradientAt(x, y, systems, troughs);
   const lat = mapToLonLat(x, y)[1];
-  return surfaceWind(grad, lat, isLand ? INFLOW_LAND_DEG : INFLOW_SEA_DEG);
+  const w = surfaceWind(grad, lat, isLand ? INFLOW_LAND_DEG : INFLOW_SEA_DEG);
+  const k = isLand ? SURFACE_FACTOR_LAND : SURFACE_FACTOR_SEA;
+  return { u: w.u * k, v: w.v * k };
 }
 
 /**

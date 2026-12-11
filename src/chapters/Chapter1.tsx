@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChapterShell, type Tab } from '../ui/ChapterShell';
 import { ChartStage, ViewToggle, useViewMode } from '../ui/ChartStage';
-import { ChartSvg } from '../map2d/ChartSvg';
+import { ChartSvg, FULL_VIEW, fitView } from '../map2d/ChartSvg';
+import { useNarrow } from '../ui/RouteEditor';
 import { useFormat } from '../ui/format';
 import { buildScenario, LAB_SPECS, WIND_ROUNDS } from '../game/scenarios';
-import { lonLatToMap, type Vec2 } from '../sim/geo';
+import { lonLatToMap, trueBearing, type Vec2 } from '../sim/geo';
 import { pressureAt, type PressureSystem } from '../sim/pressureField';
 import { acceptedArc, distanceToArc, windAt } from '../sim/wind';
 import { isLandAt } from '../sim/land';
@@ -39,6 +40,10 @@ function LabStage({ systems, setSystems, mode }: { systems: PressureSystem[]; se
   const f = useFormat();
   const [hover, setHover] = useState<Vec2 | null>(null);
   const [showWind, setShowWind] = useState(true);
+  const narrow = useNarrow();
+  // on a phone the whole chart is too small to drag the centres: frame the systems instead
+  const [startSystems] = useState(systems);
+  const view = useMemo(() => (narrow ? fitView(startSystems.map((s) => [s.x, s.y] as Vec2), 900, 3200) : FULL_VIEW), [narrow, startSystems]);
   const readout = useMemo(() => {
     if (!hover) return null;
     const land = isLandAt(hover[0], hover[1]);
@@ -53,6 +58,7 @@ function LabStage({ systems, setSystems, mode }: { systems: PressureSystem[]; se
         onMoveSystem={(id, x, y) => setSystems(systems.map((s) => (s.id === id ? { ...s, x, y } : s)))}
         onHover={setHover}
         testId="chart-lab"
+        view={view}
       />
       <div className="readout" data-testid="readout">
         {readout ? (
@@ -61,7 +67,7 @@ function LabStage({ systems, setSystems, mode }: { systems: PressureSystem[]; se
               {t('map.pressure')}: <b>{f.hpa(readout.p, 1)}</b>
             </span>
             <span>
-              {t('map.wind')}: <b>{f.windText(readout.w)}</b>
+              {t('map.wind')}: <b>{f.windText(readout.w, hover ?? undefined)}</b>
             </span>
             <span className="muted">{t(readout.land ? 'map.land' : 'map.sea')}</span>
           </>
@@ -119,6 +125,13 @@ function WindQuiz({ onLearn }: { onLearn: () => void }) {
   const scenario = useMemo(() => buildScenario(r.specs), [r]);
   const probe = useMemo(() => lonLatToMap(r.probe.lon, r.probe.lat), [r]);
   const land = useMemo(() => isLandAt(probe[0], probe[1]), [probe]);
+  const narrow = useNarrow();
+  // keep the probe and the nearest centres big enough to aim at on a phone
+  const view = useMemo(() => {
+    if (!narrow) return FULL_VIEW;
+    const near = scenario.systems.map((s) => [s.x, s.y] as Vec2).sort((a, b) => Math.hypot(a[0] - probe[0], a[1] - probe[1]) - Math.hypot(b[0] - probe[0], b[1] - probe[1]));
+    return fitView([probe, ...near.slice(0, 2)], 500, 2400);
+  }, [narrow, scenario, probe]);
   const nearestKind = useMemo(() => {
     let best = scenario.systems[0];
     let bd = Infinity;
@@ -213,11 +226,14 @@ function WindQuiz({ onLearn }: { onLearn: () => void }) {
         onPointerUpMap={() => setDragging(false)}
         overlay={overlay}
         testId="chart-quiz"
+        view={view}
       />
     </div>
   );
 
   const myBearing = arrowTo ? bearingOf(probe, arrowTo) : null;
+  /** chart 'blows towards' bearing -> true 'comes from' bearing at the probe */
+  const fromTrue = (to: number) => trueBearing((to + 180) % 360, probe[0], probe[1]);
 
   const panel = finished ? (
     <div className="result" data-testid="ch1-done">
@@ -241,13 +257,13 @@ function WindQuiz({ onLearn }: { onLearn: () => void }) {
       {result ? (
         <div className={`feedback grade-${windGrade(result.err)}`} data-testid="ch1-feedback">
           <p className="big">{t(`ch1.play.${windGrade(result.err)}`)}</p>
-          {myBearing !== null && <p>{t('ch1.play.yours', { dir: dirName(t, (myBearing + 180) % 360), deg: Math.round((myBearing + 180) % 360) })}</p>}
-          <p>{t('ch1.play.model', { dir: dirName(t, (result.modelTo + 180) % 360), deg: Math.round((result.modelTo + 180) % 360) })}</p>
+          {myBearing !== null && <p>{t('ch1.play.yours', { dir: dirName(t, fromTrue(myBearing)), deg: Math.round(fromTrue(myBearing)) })}</p>}
+          <p>{t('ch1.play.model', { dir: dirName(t, fromTrue(result.modelTo)), deg: Math.round(fromTrue(result.modelTo)) })}</p>
           <p>
             {t('ch1.play.off', { deg: Math.round(result.err) })} · {t('common.points', { n: result.pts })}
           </p>
           <p className="muted small">{t(land ? 'ch1.play.landRule' : 'ch1.play.seaRule')}</p>
-          <p className="muted small">{f.windText(windAt(probe[0], probe[1], scenario.systems, [], land))}</p>
+          <p className="muted small">{f.windText(windAt(probe[0], probe[1], scenario.systems, [], land), probe)}</p>
           <button type="button" className="btn btn-primary" onClick={next} data-testid="next">
             {t('common.next')}
           </button>

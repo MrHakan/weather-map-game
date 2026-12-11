@@ -13,7 +13,7 @@ import { directionFromDeg, speed, windAt } from '../sim/wind';
 import { isLandAt } from '../sim/land';
 import { cloudBase } from '../sim/cloudBase';
 import { msToKt } from '../sim/units';
-import type { Vec2 } from '../sim/geo';
+import { trueBearing, type Vec2 } from '../sim/geo';
 
 type StationId = 'S1' | 'S2' | 'S3';
 
@@ -35,7 +35,10 @@ interface StationState extends StationDef {
   at: Vec2;
   pressure: number;
   windKt: number;
+  /** chart direction, for drawing the barb */
   windFrom: number;
+  /** true direction, for the text */
+  windFromTrue: number;
 }
 
 function useReference(): { sc: Scenario; stations: StationState[]; view: View } {
@@ -45,7 +48,7 @@ function useReference(): { sc: Scenario; stations: StationState[]; view: View } 
     const stations = STATIONS.map((s) => {
       const at: Vec2 = [low.x + s.offset[0], low.y + s.offset[1]];
       const w = windAt(at[0], at[1], sc.systems, sc.troughs, isLandAt(at[0], at[1]));
-      return { ...s, at, pressure: pressureAt(at[0], at[1], sc.systems, sc.troughs), windKt: msToKt(speed(w)), windFrom: directionFromDeg(w) };
+      return { ...s, at, pressure: pressureAt(at[0], at[1], sc.systems, sc.troughs), windKt: msToKt(speed(w)), windFrom: directionFromDeg(w), windFromTrue: trueBearing(directionFromDeg(w), at[0], at[1]) };
     });
     const focus: Vec2[] = [...sc.systems.map((s) => [s.x, s.y] as Vec2), ...sc.fronts.flatMap((f) => f.points), ...stations.map((s) => s.at)];
     return { sc, stations, view: fitView(focus, 450) };
@@ -133,7 +136,7 @@ function StationCard({ s }: { s: StationState }) {
         <dt>{t('map.pressure')}</dt>
         <dd>{f.hpa(s.pressure, 1)}</dd>
         <dt>{t('map.wind')}</dt>
-        <dd>{`${f.speedKt(s.windKt)}, ${f.bearingText(s.windFrom)}`}</dd>
+        <dd>{`${f.speedKt(s.windKt)}, ${f.bearingText(s.windFromTrue)}`}</dd>
       </dl>
       <h4>{t('ch2.learn.cloudBase')}</h4>
       <dl className="kv">

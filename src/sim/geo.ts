@@ -45,3 +45,24 @@ export function clampToMap(x: number, y: number, margin = 150): Vec2 {
   const hy = MAP_H / 2 - margin;
   return [Math.max(-hx, Math.min(hx, x)), Math.max(-hy, Math.min(hy, y))];
 }
+
+/**
+ * Clockwise angle in degrees from "up" on the chart to true north at a map point. On a conic
+ * chart the meridians lean towards the pole, so over Turkey north is about 20° left of up.
+ */
+export function northAngleDeg(x: number, y: number): number {
+  const [lon, lat] = mapToLonLat(x, y);
+  const [x2, y2] = lonLatToMap(lon, Math.min(89.9, lat + 0.05));
+  return (Math.atan2(x2 - x, y2 - y) * 180) / Math.PI;
+}
+
+/** A bearing measured on the chart (clockwise from up) as a true bearing (clockwise from north). */
+export function trueBearing(chartDeg: number, x: number, y: number): number {
+  return (((chartDeg - northAngleDeg(x, y)) % 360) + 360) % 360;
+}
+
+/** Map vector (km per unit) for a true bearing at a point; the projection is conformal, so this is exact locally. */
+export function vectorForBearing(x: number, y: number, bearingDeg: number, length = 1): Vec2 {
+  const b = ((bearingDeg + northAngleDeg(x, y)) * Math.PI) / 180;
+  return [length * Math.sin(b), length * Math.cos(b)];
+}

@@ -4,6 +4,7 @@ import { ROLE_UNITS } from '../game/roles';
 import { beaufort, compass16, ftToM, ktToKmh, msToKt } from '../sim/units';
 import type { WindVector } from '../sim/wind';
 import { directionFromDeg, speed } from '../sim/wind';
+import { trueBearing, type Vec2 } from '../sim/geo';
 
 const MPH_TO_KT = 0.868976;
 const MPH_TO_KMH = 1.609344;
@@ -22,10 +23,12 @@ export function useFormat() {
     return units.beaufort ? `${base} · ${t('units.bft', { n: beaufort(kt) })}` : base;
   };
 
-  const windText = (w: WindVector): string => {
+  /** `at` turns the chart direction into a true direction (the chart's up is not north everywhere). */
+  const windText = (w: WindVector, at?: Vec2): string => {
     const kt = msToKt(speed(w));
     if (Math.round(kt) < 1) return t('map.calm');
-    const from = Math.round(directionFromDeg(w));
+    const chartFrom = directionFromDeg(w);
+    const from = Math.round(at ? trueBearing(chartFrom, at[0], at[1]) : chartFrom) % 360;
     return `${speedKt(kt)}, ${t('map.windFrom', { dir: t(`compass.${compass16(from)}`), deg: from })}`;
   };
 
@@ -52,5 +55,14 @@ export function useFormat() {
 
   const degC = (v: number): string => t('units.degC', { v: num(v) });
 
-  return { num, speedKt, windText, bearingText, heightFt, mphText, hpa, degC, role, units };
+  const distKm = (km: number): string =>
+    units.distance === 'nm' ? t('units.nm', { v: num(Math.round(km / 1.852)) }) : t('units.km', { v: num(Math.round(km)) });
+
+  /** Visibility-style distance: always km (metres below 1 km), as in METAR practice outside the US. */
+  const distKmExact = (km: number): string => (km < 1 ? t('units.m', { v: num(Math.round(km * 1000)) }) : t('units.km', { v: num(Math.round(km * 10) / 10) }));
+
+  /** Short height for axis ticks: just the number in the role's unit. */
+  const heightShort = (ft: number): string => (units.height === 'ft' ? num(ft) : num(Math.round(ftToM(ft) / 100) * 100));
+
+  return { num, speedKt, windText, bearingText, heightFt, heightShort, mphText, hpa, degC, distKm, distKmExact, role, units };
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useStore, type ChapterId } from '../game/store';
-import { ROLES } from '../game/roles';
+import { ROLES, type Role } from '../game/roles';
 import { href, type Route } from './router';
 import { LangSwitch } from './Settings';
 
@@ -29,6 +29,8 @@ export function RoleSelect() {
   );
 }
 
+const ROLE_MISSION: Record<Role, ChapterId> = { pilot: 'ch4pilot', mariner: 'ch4mariner', public: 'ch4public' };
+
 const CHAPTERS: { id: ChapterId; route: Route; n: number }[] = [
   { id: 'ch1', route: 'ch1', n: 1 },
   { id: 'ch2', route: 'ch2', n: 2 },
@@ -56,18 +58,24 @@ export function Home() {
             </a>
           );
         })}
-        <div className="card card-locked" aria-disabled="true">
+        <a className="card card-ch4" href={href('ch4')} data-testid="open-ch4">
           <span className="eyebrow">{t('home.chapterN', { n: 4 })}</span>
           <span className="card-title">{t('home.roleTask')}</span>
           <span className="card-desc">{t(`home.roleTaskDesc.${role}`)}</span>
-          <span className="card-meta">{t('common.comingSoon')}</span>
-        </div>
-        <div className="card card-locked" aria-disabled="true">
+          <span className="card-meta">{progress[ROLE_MISSION[role]] ? t('common.best', { best: progress[ROLE_MISSION[role]]!.best, max: progress[ROLE_MISSION[role]]!.max }) : t('common.notPlayed')}</span>
+        </a>
+        <a className="card card-ch5" href={href('ch5')} data-testid="open-ch5">
           <span className="eyebrow">{t('home.chapterN', { n: 5 })}</span>
           <span className="card-title">{t('home.today')}</span>
           <span className="card-desc">{t('home.todayDesc')}</span>
-          <span className="card-meta">{t('common.comingSoon')}</span>
-        </div>
+          <span className="card-meta">{progress.ch5 ? t('common.best', { best: progress.ch5.best, max: progress.ch5.max }) : t('common.notPlayed')}</span>
+        </a>
+        <a className="card card-sandbox" href={href('sandbox')} data-testid="open-sandbox">
+          <span className="eyebrow">{t('sandbox.eyebrow')}</span>
+          <span className="card-title">{t('sandbox.title')}</span>
+          <span className="card-desc">{t('sandbox.short')}</span>
+          <span className="card-meta">{t('sandbox.noScore')}</span>
+        </a>
       </div>
     </div>
   );
@@ -77,7 +85,7 @@ const REPO_URL = 'https://github.com/MrHakan/weather-map-game';
 
 export function Sources() {
   const { t } = useTranslation();
-  const content = ['faaAwh', 'phak', 'mgmAviation', 'mgmGlossary', 'beaufort'];
+  const content = ['faaAwh', 'phak', 'mgmAviation', 'mgmGlossary', 'beaufort', 'sera', 'marine'];
   return (
     <div className="sources">
       <a className="btn btn-ghost" href={href('home')}>
@@ -94,6 +102,13 @@ export function Sources() {
       <h2>{t('sources.data')}</h2>
       <ul>
         <li>{t('sources.naturalEarth')}</li>
+        <li>
+          {t('sources.openMeteo')}{' '}
+          <a href="https://open-meteo.com/" rel="noopener" target="_blank">
+            {t('sources.openMeteoLink')}
+          </a>
+        </li>
+        <li>{t('sources.awc')}</li>
       </ul>
       <h2>{t('sources.code')}</h2>
       <p>{t('sources.license')}</p>

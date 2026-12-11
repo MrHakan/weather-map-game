@@ -8,6 +8,9 @@ import { SettingsDialog } from './ui/Settings';
 const Chapter1 = lazy(() => import('./chapters/Chapter1'));
 const Chapter2 = lazy(() => import('./chapters/Chapter2'));
 const Chapter3 = lazy(() => import('./chapters/Chapter3'));
+const Chapter4 = lazy(() => import('./chapters/Chapter4'));
+const Chapter5 = lazy(() => import('./chapters/Chapter5'));
+const Sandbox = lazy(() => import('./chapters/Sandbox'));
 
 export default function App() {
   const { t } = useTranslation();
@@ -20,6 +23,9 @@ export default function App() {
   else if (route === 'ch1') page = <Chapter1 />;
   else if (route === 'ch2') page = <Chapter2 />;
   else if (route === 'ch3') page = <Chapter3 />;
+  else if (route === 'ch4') page = <Chapter4 />;
+  else if (route === 'ch5') page = <Chapter5 />;
+  else if (route === 'sandbox') page = <Sandbox />;
   else if (route === 'sources') page = <Sources />;
   else page = <Home />;
 

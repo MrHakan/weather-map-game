@@ -85,13 +85,29 @@
     "m": "{{v}} m",
     "hpa": "{{v}} hPa",
     "degC": "{{v}} °C",
-    "bft": "Force {{n}}"
+    "bft": "Force {{n}}",
+    "nm": "{{v}} NM",
+    "km": "{{v}} km",
+    "ftName": "feet",
+    "mName": "metres"
   },
   "compass": {
-    "N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE",
-    "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
-    "S": "S", "SSW": "SSW", "SW": "SW", "WSW": "WSW",
-    "W": "W", "WNW": "WNW", "NW": "NW", "NNW": "NNW"
+    "N": "N",
+    "NNE": "NNE",
+    "NE": "NE",
+    "ENE": "ENE",
+    "E": "E",
+    "ESE": "ESE",
+    "SE": "SE",
+    "SSE": "SSE",
+    "S": "S",
+    "SSW": "SSW",
+    "SW": "SW",
+    "WSW": "WSW",
+    "W": "W",
+    "WNW": "WNW",
+    "NW": "NW",
+    "NNW": "NNW"
   },
   "map": {
     "low": "L",
@@ -215,11 +231,26 @@
       "src": "FAA-H-8083-28B, §11.4"
     },
     "stages": {
-      "s1": { "name": "Stationary front", "body": "Cold air to the north and warm air to the south meet along a front that hardly moves. The winds blow in opposite directions on each side." },
-      "s2": { "name": "Wave forms", "body": "A small disturbance bends the front into a wave. Pressure starts to fall at the crest: the warm front moves forward on one side and the cold front on the other." },
-      "s3": { "name": "Mature low", "body": "The low deepens and the isobars close round it. A warm sector of warm air sits between the warm front and the cold front." },
-      "s4": { "name": "Occlusion", "body": "The faster cold front catches the warm front and lifts the warm air off the ground. An occluded front grows from the centre outwards." },
-      "s5": { "name": "Dissipation", "body": "With the warm air cut off, the low fills: its pressure rises and the isobars spread out. The fronts weaken and fade." }
+      "s1": {
+        "name": "Stationary front",
+        "body": "Cold air to the north and warm air to the south meet along a front that hardly moves. The winds blow in opposite directions on each side."
+      },
+      "s2": {
+        "name": "Wave forms",
+        "body": "A small disturbance bends the front into a wave. Pressure starts to fall at the crest: the warm front moves forward on one side and the cold front on the other."
+      },
+      "s3": {
+        "name": "Mature low",
+        "body": "The low deepens and the isobars close round it. A warm sector of warm air sits between the warm front and the cold front."
+      },
+      "s4": {
+        "name": "Occlusion",
+        "body": "The faster cold front catches the warm front and lifts the warm air off the ground. An occluded front grows from the centre outwards."
+      },
+      "s5": {
+        "name": "Dissipation",
+        "body": "With the warm air cut off, the low fills: its pressure rises and the isobars spread out. The fronts weaken and fade."
+      }
     },
     "play": {
       "intro": "The five stages are shuffled. Tap them in order, from the first stage to the last.",
@@ -260,6 +291,238 @@
     "beaufort": "Beaufort scale: MGM Bofor Rüzgâr Iskalası and the Met Office Beaufort wind force scale.",
     "naturalEarth": "Coastlines: Natural Earth 1:50m land, public domain, via world-atlas (ISC).",
     "license": "Code under the MIT licence. Texts and drawings under CC BY 4.0.",
-    "repo": "Source code on GitHub"
+    "repo": "Source code on GitHub",
+    "sera": "EASA, Easy Access Rules for SERA: SERA.5001 VMC visibility and distance from cloud minima",
+    "marine": "Met Office, Beaufort wind force scale (sea state)",
+    "openMeteo": "Open-Meteo, weather model data, CC BY 4.0:",
+    "awc": "NOAA Aviation Weather Center, METAR reports (through a small Cloudflare Worker, since the service has no CORS)",
+    "openMeteoLink": "open-meteo.com"
+  },
+  "xs": {
+    "label": "Cross-section along the route",
+    "zero": "0 °C level",
+    "alt": "Your altitude",
+    "ice": "Icing",
+    "vfr": "VFR rule broken",
+    "tcu": "Turbulence",
+    "cb": "Thunderstorm",
+    "unit": "Height in {{unit}}"
+  },
+  "wx": {
+    "zone": {
+      "fair": "Fair weather, no front nearby",
+      "preWarm": "Ahead of the warm front",
+      "warmFront": "Warm front",
+      "warmSector": "Warm sector",
+      "coldFront": "Cold front",
+      "postCold": "Behind the cold front",
+      "occluded": "Occluded front"
+    },
+    "tempDew": "Temp {{t}}, dew point {{td}}",
+    "basePhak": "Cu base (PHAK) {{h}}",
+    "baseMgm": "Cu base (MGM) {{h}}",
+    "layer": "{{type}}, {{cover}}, {{base}} to {{top}}",
+    "cloud": {
+      "Ci": "Cirrus",
+      "Cs": "Cirrostratus",
+      "As": "Altostratus",
+      "Ns": "Nimbostratus",
+      "St": "Stratus",
+      "Cu": "Cumulus",
+      "TCu": "Towering cumulus",
+      "Cb": "Cumulonimbus"
+    },
+    "cover": {
+      "few": "few",
+      "sct": "scattered",
+      "bkn": "broken",
+      "ovc": "overcast"
+    },
+    "noCloud": "No cloud",
+    "precip": {
+      "none": "Dry",
+      "drizzle": "Drizzle",
+      "rain": "Steady rain",
+      "showers": "Showers",
+      "thunder": "Thunderstorm"
+    },
+    "vis": "visibility {{v}}",
+    "visGood": "10 km or more",
+    "seaFog": "Sea fog"
+  },
+  "ch4": {
+    "missionPick": "Task",
+    "simplified": "Teaching model: terrain heights are ignored, cloud tops are fixed and the fronts move at a steady speed. Not a flight or voyage briefing.",
+    "routeHint": "Tap the chart to add a waypoint; drag a waypoint to move it.",
+    "distance": "Route length: {{d}}",
+    "undo": "Undo waypoint",
+    "clear": "Clear route",
+    "pDetour": "Extra distance ({{d}})",
+    "replan": "Change the plan",
+    "fly": "Fly",
+    "sail": "Sail",
+    "pilot": {
+      "title": "Flight plan through a cold front",
+      "learn": {
+        "lead": "A cold front lies across the route from İzmir to Ankara. Plan where and how high to fly. The cross-section under the chart shows the clouds and the 0 °C level along your route.",
+        "src": "FAA-H-8083-28B Aviation Weather Handbook (thunderstorms, icing); EASA SERA.5001; FAA PHAK chapter 12",
+        "b1": "Never fly into a cumulonimbus: it brings severe turbulence, hail, icing and wind shear. The red circles are thunderstorm cells on the radar; go between or around them.",
+        "b2": "Temperature falls about 2 °C per 1,000 ft. Where the dashed line (0 °C) is below you and you are in cloud, ice can build on the aircraft. It is most common between 0 and −20 °C.",
+        "b3": "VFR (SERA.5001, below 10,000 ft): 5 km flight visibility, 1,500 m horizontally and 1,000 ft vertically from cloud. At 10,000 ft and above: 8 km. Under IFR you may fly in cloud, but icing and Cb still count.",
+        "b4": "The base of cumulus can be estimated from the temperature–dew point spread. Settings lets you choose the PHAK or the MGM rule."
+      },
+      "cb": "CB",
+      "task": "Fly from {{from}} (İzmir) to {{to}} (Ankara). Add waypoints, choose VFR or IFR and a cruising altitude, then press Fly.",
+      "rules": "Flight rules",
+      "vfr": "VFR",
+      "ifr": "IFR",
+      "altitude": "Cruising altitude: {{alt}}",
+      "cbHit": "The route enters a thunderstorm cell after {{d}}. Score 0: never fly into a Cb.",
+      "pIcing": "Icing in cloud ({{d}})",
+      "pVfr": "VFR rules broken ({{d}})",
+      "pTcu": "Turbulence in towering cumulus ({{d}})",
+      "tipCb": "There are gaps between the cells along the front: put a waypoint in one.",
+      "tipIce": "Icing needs cloud and temperatures below zero. Stay below the 0 °C line or climb above the cloud tops.",
+      "tipVfr": "Under VFR you need 1,000 ft between you and every cloud layer. Find a clear level in the cross-section, or file IFR.",
+      "tipGood": "Good plan: clear of the cells and out of the icing."
+    },
+    "mariner": {
+      "title": "Passage plan across Biscay",
+      "learn": {
+        "lead": "A gale is moving in from the Atlantic. Your ship has to cross the Bay of Biscay from Brest to A Coruña. Use the chart time to see the forecast for the next 60 hours.",
+        "src": "Met Office Beaufort scale; FAA-H-8083-28B (fronts, advection fog)",
+        "b1": "Beaufort: Force 7 (28–33 kt) is a near gale and Force 8 (34–40 kt) a gale. In this game, meeting Force 8 ends the voyage.",
+        "b2": "Isobars close together mean strong wind. Orange squares on the chart are Force 7, red ones Force 8 or more.",
+        "b3": "At a cold front squalls and heavy showers arrive and the wind veers sharply. Each crossing costs points.",
+        "b4": "Sea fog forms when moist air flows over colder water (the dew point of the air is at or above the sea temperature). In this chart that happens in the warm sector: grey squares.",
+        "b5": "Waiting costs too: every hour in port takes points. Leave as soon as the weather allows."
+      },
+      "brest": "Brest",
+      "coruna": "A Coruña",
+      "legendNear": "Force 7",
+      "legendGale": "Force 8+",
+      "legendFog": "Sea fog",
+      "chartTime": "Chart time: +{{h}} h",
+      "bft6": "Strong breeze, 22–27 kt, waves about 3 m",
+      "bft7": "Near gale, 28–33 kt, waves about 4 m",
+      "bft8": "Gale, 34–40 kt, waves about 5.5 m",
+      "bft9": "Strong gale, 41–47 kt, waves about 7 m",
+      "land": "The route crosses land. Score 0.",
+      "gale": "Force {{bft}} reached {{h}} h from now. Score 0: a gale is no place for this ship.",
+      "maxWind": "Strongest wind on the way: {{v}}",
+      "pNear": "Force 7 on the way ({{d}})",
+      "pFog": "Sea fog ({{d}})",
+      "pSquall": "Cold front squalls crossed: {{n}}",
+      "pDelay": "Waiting {{h}} h in port",
+      "tipLand": "Keep the route over water: round Brittany and stay off the Spanish coast.",
+      "tipGale": "Move the chart time forward and watch the gale cross the bay. Leave after the cold front has gone through.",
+      "tipFog": "Sea fog lies in the warm sector. Once the cold front has passed, the air is drier and the fog clears.",
+      "tipGood": "Good timing: you let the front pass and kept out of the worst wind.",
+      "task": "Take a {{kt}}-knot ship from Brest to A Coruña. No Force 8 on the way, as little Force 7 and fog as possible, and don't wait longer than you need to.",
+      "depart": "Departure: in {{h}} h",
+      "eta": "{{d}}, about {{h}} h at sea, arriving at +{{at}} h"
+    },
+    "public": {
+      "title": "Forecast for three towns",
+      "learn": {
+        "lead": "This is today's chart. The low and its fronts are moving. Work out what tomorrow will bring to İstanbul, Ankara and Van.",
+        "src": "FAA-H-8083-28B Aviation Weather Handbook, chapter 11 (fronts)",
+        "b1": "In the mid-latitudes lows and their fronts usually move from west to east. The arrow shows where this low will be in 24 hours.",
+        "b2": "Ahead of a warm front the cloud thickens and lowers and steady rain sets in. Behind it, in the warm sector, it is milder and damp, with low cloud and drizzle.",
+        "b3": "When a cold front passes, showers or thunderstorms come first, then the sky clears. The wind turns to the west or north-west and it gets colder.",
+        "b4": "The wind blows almost along the isobars with low pressure on its left (Northern Hemisphere). The closer the isobars, the stronger the wind."
+      },
+      "motion": "in {{h}} h",
+      "towns": {
+        "istanbul": "İstanbul",
+        "ankara": "Ankara",
+        "van": "Van"
+      },
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "opt": {
+        "sky": {
+          "clear": "Clear",
+          "partly": "Partly cloudy",
+          "overcast": "Overcast"
+        },
+        "precip": {
+          "none": "Dry",
+          "rain": "Rain or drizzle",
+          "showers": "Showers or thunder"
+        },
+        "windStrength": {
+          "light": "Light (under 20 km/h)",
+          "moderate": "Moderate (20–40 km/h)",
+          "strong": "Strong (over 40 km/h)"
+        },
+        "temp": {
+          "colder": "Colder (by more than 2 °C)",
+          "same": "About the same",
+          "warmer": "Warmer (by more than 2 °C)"
+        }
+      },
+      "field": {
+        "sky": "Sky",
+        "precip": "Precipitation",
+        "windFrom": "Wind from",
+        "windStrength": "Wind strength",
+        "temp": "Temperature"
+      },
+      "townScore": "{{n}} / 100",
+      "why": "Today: {{now}}. Tomorrow: {{then}}. Wind {{wind}}, temperature change {{dt}} °C.",
+      "task": "Forecast the weather {{h}} hours from now for each town, then press Submit.",
+      "submit": "Submit forecast"
+    }
+  },
+  "ch5": {
+    "title": "Today's chart",
+    "attribution": "Weather data: Open-Meteo.com (CC BY 4.0) · METAR: NOAA AWC · Coastlines: Natural Earth",
+    "loading": "Loading today's data…",
+    "error": "The data could not be loaded. Check the connection and try again.",
+    "retry": "Try again",
+    "dataTime": "Model time {{time}} UTC, {{age}} h ago",
+    "stale": "Old data: more than {{h}} hours",
+    "metarError": "Station reports are not available right now.",
+    "refresh": "Refresh",
+    "modelWind": "Model wind",
+    "showModelWind": "Show model wind",
+    "metarWind": "Wind {{v}}, {{dir}}",
+    "learn": {
+      "lead": "This is the real surface chart for now: isobars from a weather model and reports from airports.",
+      "src": "Open-Meteo.com (CC BY 4.0); NOAA Aviation Weather Center METAR",
+      "b1": "The isobars come from a model analysis (Open-Meteo) sampled every 300 km, so small features are smoothed out.",
+      "b2": "Station plots are real METAR reports: temperature top left, dew point bottom left, pressure top right (last three digits in tenths of hPa) and the wind barb. Tap a station to read its METAR.",
+      "b3": "Fronts are not drawn: forecasters analyse them by hand. Look for sharp bends in the isobars, sudden wind shifts and temperature jumps between stations. That is where the fronts are.",
+      "b4": "If the data is more than 2 hours old you will see a warning."
+    },
+    "play": {
+      "task": "Find the deepest low on today's chart: tap where you think its centre is.",
+      "noLow": "There is no clear low on the chart right now. Try again later.",
+      "answer": "The deepest low is {{p}}. You were {{d}} away."
+    }
+  },
+  "sandbox": {
+    "eyebrow": "Free mode",
+    "title": "Sandbox",
+    "short": "Build your own chart: add highs, lows and fronts, then let time run.",
+    "noScore": "No score",
+    "hint": "Drag the centres. Point at the chart to read the weather.",
+    "lead": "Make your own weather. Add lows and highs and change how deep and how wide they are. Give a low its fronts and press Run time to let it drift east.",
+    "addLow": "+ Low",
+    "addHigh": "+ High",
+    "systems": "Pressure systems",
+    "strength": "Centre: {{p}}",
+    "size": "Size: about {{d}} across",
+    "fronts": "Fronts on this low",
+    "remove": "Remove",
+    "pick": "Pick a system to change it.",
+    "time": "Time: +{{h}} h",
+    "timeHint": "Lows drift east-north-east at about {{v}}. Highs stay where they are.",
+    "step": "+{{h}} h",
+    "reset": "Start over",
+    "note": "Same simplified model as the chapters: bell-shaped pressure systems and fixed cloud rules at the fronts.",
+    "play": "Run time",
+    "pause": "Pause"
   }
 }
