@@ -1,0 +1,265 @@
+{
+  "app": {
+    "name": "Hava Haritası Oyunu",
+    "tagline": "Yer basınç haritasını oynayarak okumayı öğren.",
+    "disclaimer": "Eğitim amaçlı bir oyundur; uçuş ya da seyir brifingi değildir. Hava modeli sadeleştirilmiştir.",
+    "skip": "İçeriğe geç"
+  },
+  "common": {
+    "back": "Geri",
+    "home": "Ana sayfa",
+    "next": "İleri",
+    "check": "Kontrol et",
+    "continue": "Devam",
+    "retry": "Yeniden oyna",
+    "learn": "Öğren",
+    "play": "Oyna",
+    "close": "Kapat",
+    "settings": "Ayarlar",
+    "sources": "Kaynaklar",
+    "language": "Dil",
+    "role": "Rol",
+    "comingSoon": "Yakında",
+    "best": "En iyi {{best}} / {{max}}",
+    "notPlayed": "Henüz oynanmadı",
+    "source": "Kaynak: {{src}}",
+    "points": "+{{n}} puan",
+    "score": "Puan {{score}} / {{max}}",
+    "round": "Soru {{n}} / {{total}}",
+    "correct": "Doğru",
+    "wrong": "Tam değil",
+    "startPlay": "Oyuna başla",
+    "toLearn": "Öğrenmeye dön"
+  },
+  "view": {
+    "flat": "2D harita",
+    "tilt": "3D'ye yatır",
+    "metaphor": "Yükseklik basıncı gösteren bir görsel benzetmedir (alçaklar çanak, yüksekler tepe). Gerçek bir yükseklik değildir.",
+    "loading": "3D görünüm yükleniyor…",
+    "noWebgl": "3D görünüm WebGL ister, bu tarayıcıda yok. 2D harita çalışmaya devam eder.",
+    "clouds": "Bulutlar"
+  },
+  "lang": {
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "roles": {
+    "pilot": {
+      "name": "Pilot",
+      "desc": "Bulut tabanı, buzlanma, oraj (Cb) ve görüş.",
+      "units": "kt · ft · hPa · °C"
+    },
+    "mariner": {
+      "name": "Denizci",
+      "desc": "Rüzgâr kuvveti, izobarların sıklaştığı fırtınalar, deniz sisi ve hamleler.",
+      "units": "kt · Bofor · deniz mili · m · hPa"
+    },
+    "public": {
+      "name": "Meraklı",
+      "desc": "Yarın hava nasıl olacak, neden?",
+      "units": "km/sa · m · hPa · °C"
+    }
+  },
+  "roleSelect": {
+    "title": "Haritayı kim olarak okuyacaksın?",
+    "subtitle": "Rolün birimleri ve görevleri belirler. İstediğin zaman Ayarlar'dan değiştirebilirsin.",
+    "pick": "{{role}} seç"
+  },
+  "home": {
+    "chapters": "Bölümler",
+    "intro": "Klasik brifingdeki gibi üç adım: önce basınç, sonra cepheler, sonra bir fırtınanın doğup ölmesi.",
+    "roleTask": "Rol görevi",
+    "roleTaskDesc": {
+      "pilot": "Uçuş planla: dikey kesit üzerinden rota ve irtifa seç.",
+      "mariner": "Seyir planla: cephe geçerken rota ve kalkış saati seç.",
+      "public": "Kasaba tahmini: yarın için gök durumu, yağış, rüzgâr ve sıcaklık."
+    },
+    "today": "Bugünün haritası",
+    "todayDesc": "Günün gerçek haritasını canlı veriden oku.",
+    "chapterN": "Bölüm {{n}}"
+  },
+  "units": {
+    "kt": "{{v}} kt",
+    "kmh": "{{v}} km/sa",
+    "ft": "{{v}} ft",
+    "m": "{{v}} m",
+    "hpa": "{{v}} hPa",
+    "degC": "{{v}} °C",
+    "bft": "{{n}} kuvvetinde"
+  },
+  "compass": {
+    "N": "K", "NNE": "KKD", "NE": "KD", "ENE": "DKD",
+    "E": "D", "ESE": "DGD", "SE": "GD", "SSE": "GGD",
+    "S": "G", "SSW": "GGB", "SW": "GB", "WSW": "BGB",
+    "W": "B", "WNW": "BKB", "NW": "KB", "NNW": "KKB"
+  },
+  "map": {
+    "low": "L",
+    "high": "H",
+    "lowName": "Alçak",
+    "highName": "Yüksek",
+    "chartLabel": "Kuzey Atlantik, Avrupa ve Türkiye yer basınç haritası",
+    "land": "Kara üstü",
+    "sea": "Deniz üstü",
+    "readoutHint": "Basıncı ve rüzgârı okumak için haritanın üstüne gel.",
+    "pressure": "Basınç",
+    "wind": "Rüzgâr",
+    "windFrom": "{{dir}} yönünden ({{deg}}°)",
+    "calm": "Sakin",
+    "dragLow": "Alçağı sürükle",
+    "dragHigh": "Yükseği sürükle",
+    "attribution": "Kıyı çizgileri: Natural Earth"
+  },
+  "ch1": {
+    "title": "Basınç laboratuvarı",
+    "short": "Alçak ve yüksek basıncı sürükle, izobarların ve rüzgârın değişimini izle.",
+    "learn": {
+      "lead": "L'yi ve H'yi sürükle. Çizgiler izobar: deniz seviyesi basıncının eşit olduğu noktaları birleştirir ve 4 hPa arayla çizilir.",
+      "b1": "Hava, izobarlara dik olarak yüksek basınçtan alçak basınca doğru itilir. İzobarlar sıklaştıkça itiş, dolayısıyla rüzgâr da güçlenir.",
+      "b2": "Dünyanın dönüşü hareket eden havayı saptırır. Kuzey yarımkürede rüzgâr alçağın çevresinde saat yönünün tersine, yükseğin çevresinde saat yönünde, neredeyse izobarlar boyunca eser.",
+      "b3": "Yere yakın yerde sürtünme rüzgârı yavaşlatır ve izobarları keserek alçağa doğru döndürür: denizde yaklaşık 10°, engebeli karada 45°'ye kadar.",
+      "b4": "Bu yüzden yer rüzgârı alçağın çevresinde içe doğru, yükseğin çevresinde dışa doğru sarmal çizer.",
+      "src": "FAA Aviation Weather Handbook (FAA-H-8083-28B), §10.3",
+      "showWind": "Rüzgâr oklarını göster",
+      "simplified": "Model, 1013 hPa'ya yumuşak çan biçimli alçaklar ve yüksekler ekler. Gerçek basınç alanları daha karmaşıktır."
+    },
+    "play": {
+      "intro": "Beş nokta, beş soru. İşaretli noktada rüzgâr nereden esiyor? Havanın gittiği yönü gösteren oku haritada sürükleyerek çiz, sonra Kontrol et'e bas.",
+      "ask": "İşaretli noktadaki yer rüzgârını çiz.",
+      "noArrow": "Önce işaretli noktadan sürükle.",
+      "perfect": "Tam isabet.",
+      "good": "Yakın.",
+      "ok": "Taraf doğru, açı yanlış.",
+      "miss": "Bu ters yön.",
+      "model": "Model rüzgârı: {{dir}} yönünden ({{deg}}°)",
+      "yours": "Senin okun: {{dir}} yönünden ({{deg}}°)",
+      "off": "{{deg}}° sapma",
+      "landRule": "Karada alçağa doğru 10° ile 45° arası her dönüş kabul edilir.",
+      "seaRule": "Denizde rüzgâr izobarları yaklaşık 10° keser.",
+      "hintLow": "İpucu: alçağın çevresinde saat yönünün tersine, biraz içe doğru.",
+      "hintHigh": "İpucu: yükseğin çevresinde saat yönünde, biraz dışa doğru.",
+      "done": "Bölüm bitti"
+    }
+  },
+  "fronts": {
+    "warm": {
+      "name": "Sıcak cephe",
+      "symbol": "Hareket ettiği tarafta yarım daireler olan kırmızı çizgi.",
+      "body": "Sıcak hava, soğuk havanın üstüne yatık bir eğimle tırmanır. Önünde geniş bir katmanlı bulut örtüsü, sürekli yağmur ya da kar ve çoğu zaman sis olur. Yavaş ilerler: yaklaşık {{a}}–{{b}}."
+    },
+    "cold": {
+      "name": "Soğuk cephe",
+      "symbol": "Hareket ettiği tarafta üçgenler olan mavi çizgi.",
+      "body": "Soğuk hava, sıcak havanın altına dik bir eğimle girer. Dar bir sağanak ve oraj bandı, bazen bir squall hattı getirir. Geçerken rüzgâr döner ve hamleli eser; sıcaklık ve çiy noktası hızla düşer. Hızı yaklaşık {{a}}–{{b}}, uç durumlarda {{c}}'ya kadar çıkar."
+    },
+    "stationary": {
+      "name": "Durağan cephe",
+      "symbol": "Karşılıklı taraflarda dönüşümlü mavi üçgenler ve kırmızı yarım daireler.",
+      "body": "Hava kütlelerinden hiçbiri üstün gelmez; cephe neredeyse yerinden oynamaz ve günlerce aynı havayı getirebilir. Hava, sıcak ve soğuk cephe havasının karışımıdır."
+    },
+    "occluded": {
+      "name": "Oklüzyon (yaşlı cephe)",
+      "symbol": "Aynı tarafta üçgenler ve yarım daireler olan mor çizgi.",
+      "body": "Daha hızlı olan soğuk cephe sıcak cepheye yetişir ve sıcak havayı yerden koparıp yukarı kaldırır. Soğuk ve sıcak tipleri vardır; sıcak tipte gömülü oraj bulunabilir."
+    },
+    "general": "Cephe, iki hava kütlesi arasındaki geçiş bölgesidir. Cephe yaklaşırken basınç düşer, geçtikten sonra yükselir. Cephe yüzeyi soğuk havanın üstüne doğru eğimlidir.",
+    "src": "FAA-H-8083-28B, §11.3"
+  },
+  "ch2": {
+    "title": "Cephe dedektifi",
+    "short": "Cephe sembollerini oku; nereye gittiklerini ve hangi havayı getirdiklerini bul.",
+    "learn": {
+      "lead": "Gerçeğe benzer bir harita: oklüzyonu, sıcak ve soğuk cephesi olan derin bir alçak ve güneydoğuda bir yüksek. Bir cepheye ya da istasyona dokun.",
+      "legend": "Cephe sembolleri",
+      "tapHint": "Haritada bir cephe çizgisine ya da istasyona dokun.",
+      "stations": "İstasyon raporları",
+      "stationHelp": "İstasyon modeli: sıcaklık sol üstte, çiy noktası sol altta, basınç sağ üstte (hPa'nın onda biri, ilk haneler atılarak: 042 = 1004,2 hPa). Rüzgâr çubuğu rüzgârın geldiği yönü gösterir: yarım çizgi 5 kt, tam çizgi 10 kt, bayrak 50 kt.",
+      "stationSrc": "FAA-H-8083-28B, §25.2.3.4",
+      "stationName": "{{id}} istasyonu",
+      "temp": "Sıcaklık",
+      "dew": "Çiy noktası (işba)",
+      "spread": "Fark",
+      "cloudBase": "Tahmini bulut tabanı",
+      "phak": "PHAK kuralı",
+      "mgm": "MGM kuralı",
+      "cloudBaseDiff": "İki kural arasındaki fark: {{v}}.",
+      "simplified": "İzobarlar cephelerde kırılır, çünkü model her cephe çizgisi boyunca sığ bir oluk ekler."
+    },
+    "play": {
+      "intro": "Bu harita hakkında yedi soru. Sembollere, izobarlara ve istasyonlara bak.",
+      "qType": "Vurgulanan çizgi hangi cephe?",
+      "qMove": "Vurgulanan soğuk cephe hangi yöne ilerliyor?",
+      "qPressure": "Soğuk cephe {{id}} istasyonuna varmak üzere. Cephe yaklaşırken barometre ne yapar?",
+      "qWeather": "{{id}} istasyonu sıcak cephenin önünde. Orada hangi hava tipiktir?",
+      "qSector": "Hangi istasyon sıcak sektörde, yani sıcak ve soğuk cephenin arasında?",
+      "pFalls": "Düşer",
+      "pRises": "Yükselir",
+      "pSteady": "Değişmez",
+      "wStratus": "Geniş katmanlı bulut örtüsü, sürekli yağmur, belki sis",
+      "wShowers": "Dar bir sağanak ve oraj bandı",
+      "wClear": "Açık gök ve hafif rüzgâr",
+      "explainMove": "Cepheler, sembollerinin bulunduğu tarafa doğru ilerler.",
+      "explainPressure": "Cephe yaklaşırken basınç düşer, geçtikten sonra yükselir.",
+      "explainWeather": "Sıcak cephenin önünde sıcak hava soğuk havanın üstüne yavaşça tırmanır; bu yüzden bulut ve yağış geniş bir alana yayılır ve süreklidir.",
+      "explainSector": "Sıcak sektör, sıcak cephenin arkasında ve soğuk cephenin önünde kalan sıcak hava kamasıdır."
+    }
+  },
+  "ch3": {
+    "title": "Bir siklonun ömrü",
+    "short": "Sakin bir cepheden sönen bir alçağa beş aşama.",
+    "learn": {
+      "lead": "Orta enlemlerdeki alçakların çoğu bir cephe üzerinde doğar. Beş aşamayı görmek için kaydırıcıyı hareket ettir.",
+      "stage": "Aşama {{n}} / 5",
+      "play": "Yaşam döngüsünü oynat",
+      "pause": "Duraklat",
+      "src": "FAA-H-8083-28B, §11.4"
+    },
+    "stages": {
+      "s1": { "name": "Durağan cephe", "body": "Kuzeydeki soğuk hava ile güneydeki sıcak hava, neredeyse hareketsiz bir cephe boyunca karşılaşır. Cephenin iki yanında rüzgâr cephe boyunca, ters yönlerde eser." },
+      "s2": { "name": "Dalga oluşumu", "body": "Küçük bir bozulma cepheyi bir dalga gibi büker. Dalganın tepesinde basınç düşmeye başlar: bir yanda sıcak cephe, öbür yanda soğuk cephe ilerler." },
+      "s3": { "name": "Olgun alçak", "body": "Alçak derinleşir ve izobarlar onu kapalı halkalarla çevreler. Sıcak cephe ile soğuk cephe arasında sıcak havanın bulunduğu sıcak sektör yer alır." },
+      "s4": { "name": "Oklüzyon", "body": "Daha hızlı soğuk cephe sıcak cepheye yetişir ve sıcak havayı yerden koparır. Merkezden dışa doğru bir oklüzyon cephesi uzar." },
+      "s5": { "name": "Sönme", "body": "Sıcak hava beslemesi kesilince alçak dolar: basıncı yükselir, izobarlar açılır. Cepheler zayıflar ve kaybolur." }
+    },
+    "play": {
+      "intro": "Beş aşama karıştırıldı. İlk aşamadan sonuncusuna doğru sırayla dokun.",
+      "picked": "5 aşamadan {{n}} seçildi",
+      "undo": "Geri al",
+      "result": "5 aşamadan {{n}} tanesi doğru yerde.",
+      "correctOrder": "Doğru sıra"
+    }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "role": "Rol",
+    "language": "Dil",
+    "cloudBase": "Bulut tabanı kuralı",
+    "cbPhak": "PHAK",
+    "cbMgm": "MGM",
+    "cbBoth": "İkisi",
+    "cbDefault": "Rolümün varsayılanı",
+    "cbExplain": "Kaynaklı iki pratik kural aynı sayılardan farklı sonuç verir. PHAK (FAA), hava yükselirken çiy noktasının da düştüğünü hesaba katar: fark ÷ 2,5 °C × 1.000 ft (kitapta 1.000 ft'te 4,4 °F). MGM yalnızca kuru adyabatik soğumayı kullanır, 1.000 ft'te 3 °C: fark ÷ 3 × 1.000 ft. Hiçbiri 'tek doğru' değildir.",
+    "cbSrcPhak": "FAA PHAK, bölüm 12",
+    "cbSrcMgm": "MGM, Havacılık Meteorolojisi, s. 25",
+    "calc": "Dene",
+    "calcT": "Sıcaklık (°C)",
+    "calcTd": "Çiy noktası (°C)",
+    "reset": "İlerlemeyi sıfırla",
+    "resetDone": "İlerleme silindi."
+  },
+  "sources": {
+    "title": "Kaynaklar ve lisanslar",
+    "lead": "Oyundaki her kural bunlardan birine dayanır. Model bir öğretim aracıdır ve bilerek sadeleştirilmiştir.",
+    "content": "İçerik kaynakları",
+    "data": "Harita verisi",
+    "code": "Kod",
+    "faaAwh": "FAA-H-8083-28B Aviation Weather Handbook: rüzgâr ve izobarlar (§10.3), cepheler (§11.3), dalga siklonlar (§11.4), buzlanma (§20), istasyon modelleri (§25.2).",
+    "phak": "FAA Pilot's Handbook of Aeronautical Knowledge, bölüm 12: sıcaklık ile çiy noktası farkından bulut tabanı, standart basınç.",
+    "mgmAviation": "MGM, Havacılık Meteorolojisi: Türkçe terimler, kuru adyabatik oranla bulut tabanı.",
+    "mgmGlossary": "MGM Meteoroloji Sözlüğü: Türkçe cephe adları.",
+    "beaufort": "Bofor ölçeği: MGM Bofor Rüzgâr Iskalası ve Met Office Beaufort wind force scale.",
+    "naturalEarth": "Kıyı çizgileri: Natural Earth 1:50m kara verisi, kamu malı, world-atlas (ISC) üzerinden.",
+    "license": "Kod MIT lisanslıdır. Metinler ve çizimler CC BY 4.0 lisanslıdır.",
+    "repo": "GitHub'daki kaynak kod"
+  }
+}

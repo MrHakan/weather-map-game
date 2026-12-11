@@ -1,0 +1,39 @@
+{
+  "_sources": {
+    "mgmBeaufort": "MGM, Beaufort (Bofor) Rüzgâr Iskalası: https://mgm.gov.tr/files/genel/makale/beaufort.pdf",
+    "metOffice": "Met Office, Beaufort wind force scale: https://weather.metoffice.gov.uk/guides/coast-and-sea/beaufort-scale",
+    "mgmGlossary": "MGM Meteoroloji Sözlüğü: https://www.mgm.gov.tr/genel/meteorolojisozlugu.aspx",
+    "mgmAviation": "MGM, Havacılık Meteorolojisi: https://www.mgm.gov.tr/files/genel/kitaplar/havacilikmeteorolojisi.pdf",
+    "faaAwh": "FAA-H-8083-28B Aviation Weather Handbook: https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf",
+    "phak12": "FAA PHAK chapter 12: https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf"
+  },
+  "beaufort": [
+    { "force": 0, "kt": "<1", "tr": "Sakin", "en": "Calm", "waveM": null, "waveMaxM": null },
+    { "force": 1, "kt": "1–3", "tr": "Esinti", "en": "Light air", "waveM": 0.1, "waveMaxM": 0.1 },
+    { "force": 2, "kt": "4–6", "tr": "Hafif rüzgâr", "en": "Light breeze", "waveM": 0.2, "waveMaxM": 0.3 },
+    { "force": 3, "kt": "7–10", "tr": "Tatlı rüzgâr", "en": "Gentle breeze", "waveM": 0.6, "waveMaxM": 1 },
+    { "force": 4, "kt": "11–16", "tr": "Orta rüzgâr", "en": "Moderate breeze", "waveM": 1, "waveMaxM": 1.5 },
+    { "force": 5, "kt": "17–21", "tr": "Sert rüzgâr", "en": "Fresh breeze", "waveM": 2, "waveMaxM": 2.5 },
+    { "force": 6, "kt": "22–27", "tr": "Kuvvetli rüzgâr", "en": "Strong breeze", "waveM": 3, "waveMaxM": 4 },
+    { "force": 7, "kt": "28–33", "tr": "Fırtınamsı rüzgâr", "en": "Near gale", "waveM": 4, "waveMaxM": 5.5 },
+    { "force": 8, "kt": "34–40", "tr": "Fırtına", "en": "Gale", "waveM": 5.5, "waveMaxM": 7.5 },
+    { "force": 9, "kt": "41–47", "tr": "Kuvvetli fırtına", "en": "Strong gale", "waveM": 7, "waveMaxM": 10 },
+    { "force": 10, "kt": "48–55", "tr": "Tam fırtına", "en": "Storm", "waveM": 9, "waveMaxM": 12.5 },
+    { "force": 11, "kt": "56–63", "tr": "Çok şiddetli fırtına", "en": "Violent storm", "waveM": 11.5, "waveMaxM": 16 },
+    { "force": 12, "kt": "64+", "tr": "Harikeyn (orkan)", "en": "Hurricane", "waveM": 14, "waveMaxM": null }
+  ],
+  "terms": [
+    { "tr": "izobar", "en": "isobar", "source": "faaAwh" },
+    { "tr": "alçak basınç (siklon)", "en": "low pressure (cyclone)", "source": "faaAwh" },
+    { "tr": "yüksek basınç (antisiklon)", "en": "high pressure (anticyclone)", "source": "faaAwh" },
+    { "tr": "sıcak cephe", "en": "warm front", "source": "mgmGlossary" },
+    { "tr": "soğuk cephe", "en": "cold front", "source": "mgmGlossary" },
+    { "tr": "durağan cephe", "en": "stationary front", "source": "mgmGlossary" },
+    { "tr": "oklüzyon (yaşlı cephe)", "en": "occluded front", "source": "mgmGlossary" },
+    { "tr": "çiy noktası (işba)", "en": "dew point", "source": "mgmAviation" },
+    { "tr": "bulut tabanı", "en": "cloud base", "source": "mgmAviation" },
+    { "tr": "buzlanma", "en": "icing", "source": "mgmAviation" },
+    { "tr": "oraj", "en": "thunderstorm", "source": "mgmAviation" },
+    { "tr": "kümülonimbüs (Cb)", "en": "cumulonimbus (Cb)", "source": "mgmAviation" }
+  ]
+}

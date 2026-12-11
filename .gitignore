@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+test-results/
+*.log
+.DS_Store
+.env
+.env.*
+# Data produced by the hourly workflow lives only in the Pages artifact
+public/data/

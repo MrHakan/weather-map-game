@@ -1,0 +1,265 @@
+{
+  "app": {
+    "name": "Weather Map Game",
+    "tagline": "Learn to read a surface pressure chart by playing with it.",
+    "disclaimer": "Educational game, not a flight or voyage briefing. The weather model is simplified.",
+    "skip": "Skip to content"
+  },
+  "common": {
+    "back": "Back",
+    "home": "Home",
+    "next": "Next",
+    "check": "Check",
+    "continue": "Continue",
+    "retry": "Play again",
+    "learn": "Learn",
+    "play": "Play",
+    "close": "Close",
+    "settings": "Settings",
+    "sources": "Sources",
+    "language": "Language",
+    "role": "Role",
+    "comingSoon": "Coming soon",
+    "best": "Best {{best}} / {{max}}",
+    "notPlayed": "Not played yet",
+    "source": "Source: {{src}}",
+    "points": "+{{n}} points",
+    "score": "Score {{score}} / {{max}}",
+    "round": "Question {{n}} of {{total}}",
+    "correct": "Correct",
+    "wrong": "Not quite",
+    "startPlay": "Start the game",
+    "toLearn": "Back to learning"
+  },
+  "view": {
+    "flat": "2D chart",
+    "tilt": "Tilt to 3D",
+    "metaphor": "Height shows pressure as a visual metaphor (lows are bowls, highs are hills). It is not a real height.",
+    "loading": "Loading the 3D view…",
+    "noWebgl": "3D needs WebGL, which this browser does not offer. The 2D chart still works.",
+    "clouds": "Clouds"
+  },
+  "lang": {
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "roles": {
+    "pilot": {
+      "name": "Pilot",
+      "desc": "Cloud base, icing, thunderstorms (Cb) and visibility.",
+      "units": "kt · ft · hPa · °C"
+    },
+    "mariner": {
+      "name": "Mariner",
+      "desc": "Wind force, gales where isobars crowd, sea fog and squalls.",
+      "units": "kt · Beaufort · nautical miles · m · hPa"
+    },
+    "public": {
+      "name": "Curious",
+      "desc": "What will the weather be like tomorrow, and why?",
+      "units": "km/h · m · hPa · °C"
+    }
+  },
+  "roleSelect": {
+    "title": "Who are you reading the chart as?",
+    "subtitle": "Your role sets the units and the tasks. You can change it any time in Settings.",
+    "pick": "Choose {{role}}"
+  },
+  "home": {
+    "chapters": "Chapters",
+    "intro": "Three steps, as in the classic briefing: pressure, then fronts, then how a storm lives and dies.",
+    "roleTask": "Role task",
+    "roleTaskDesc": {
+      "pilot": "Plan a flight: route and altitude through a cross-section.",
+      "mariner": "Plan a passage: route and departure time as a front passes.",
+      "public": "Forecast a town: sky, rain, wind and temperature for tomorrow."
+    },
+    "today": "Today's chart",
+    "todayDesc": "Read the real chart of the day, from live data.",
+    "chapterN": "Chapter {{n}}"
+  },
+  "units": {
+    "kt": "{{v}} kt",
+    "kmh": "{{v}} km/h",
+    "ft": "{{v}} ft",
+    "m": "{{v}} m",
+    "hpa": "{{v}} hPa",
+    "degC": "{{v}} °C",
+    "bft": "Force {{n}}"
+  },
+  "compass": {
+    "N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE",
+    "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
+    "S": "S", "SSW": "SSW", "SW": "SW", "WSW": "WSW",
+    "W": "W", "WNW": "WNW", "NW": "NW", "NNW": "NNW"
+  },
+  "map": {
+    "low": "L",
+    "high": "H",
+    "lowName": "Low",
+    "highName": "High",
+    "chartLabel": "Surface pressure chart of the North Atlantic, Europe and Turkey",
+    "land": "Over land",
+    "sea": "Over sea",
+    "readoutHint": "Point at the chart to read pressure and wind.",
+    "pressure": "Pressure",
+    "wind": "Wind",
+    "windFrom": "from {{dir}} ({{deg}}°)",
+    "calm": "Calm",
+    "dragLow": "Drag the low",
+    "dragHigh": "Drag the high",
+    "attribution": "Coastlines: Natural Earth"
+  },
+  "ch1": {
+    "title": "Pressure lab",
+    "short": "Drag lows and highs and watch the isobars and the wind change.",
+    "learn": {
+      "lead": "Drag the L and the H. The lines are isobars: lines of equal sea-level pressure, drawn every 4 hPa.",
+      "b1": "Air is pushed from high towards low pressure, at right angles to the isobars. The closer the isobars, the stronger the push and the stronger the wind.",
+      "b2": "The Earth's rotation turns the moving air. In the northern hemisphere the wind blows counter-clockwise round a low and clockwise round a high, almost along the isobars.",
+      "b3": "Near the ground, friction slows the wind and turns it across the isobars towards the low: about 10° over the sea, up to about 45° over rough land.",
+      "b4": "So round a low the surface wind spirals in, and round a high it spirals out.",
+      "src": "FAA Aviation Weather Handbook (FAA-H-8083-28B), §10.3",
+      "showWind": "Show wind arrows",
+      "simplified": "The model adds smooth bell-shaped lows and highs to 1013 hPa. Real pressure fields are messier."
+    },
+    "play": {
+      "intro": "Five points, five questions. Where does the wind blow from at the marked point? Drag on the chart to draw the arrow the air moves along, then press Check.",
+      "ask": "Draw the surface wind at the marked point.",
+      "noArrow": "Drag from the marked point first.",
+      "perfect": "Spot on.",
+      "good": "Close.",
+      "ok": "Right side, wrong angle.",
+      "miss": "That is the wrong way.",
+      "model": "Model wind: from {{dir}} ({{deg}}°)",
+      "yours": "Your arrow: from {{dir}} ({{deg}}°)",
+      "off": "{{deg}}° off",
+      "landRule": "Over land any turn of 10° to 45° towards the low counts.",
+      "seaRule": "Over the sea the wind crosses the isobars by about 10°.",
+      "hintLow": "Hint: counter-clockwise round the low, slightly inwards.",
+      "hintHigh": "Hint: clockwise round the high, slightly outwards.",
+      "done": "Chapter finished"
+    }
+  },
+  "fronts": {
+    "warm": {
+      "name": "Warm front",
+      "symbol": "Red line with semicircles on the side it moves towards.",
+      "body": "Warm air slides up over the cold air along a gentle slope. Ahead of it comes a wide shield of layered cloud with steady rain or snow, often fog. It moves slowly: about {{a}}–{{b}}."
+    },
+    "cold": {
+      "name": "Cold front",
+      "symbol": "Blue line with triangles on the side it moves towards.",
+      "body": "Cold air pushes under the warm air along a steep slope. It brings a narrow band of showers and thunderstorms, sometimes a squall line. When it passes the wind turns and gusts, and the temperature and dew point drop fast. It moves at about {{a}}–{{b}}, in extreme cases up to {{c}}."
+    },
+    "stationary": {
+      "name": "Stationary front",
+      "symbol": "Alternating blue triangles and red semicircles on opposite sides.",
+      "body": "Neither air mass wins, so the front hardly moves and can bring days of the same weather, a mix of warm-front and cold-front weather."
+    },
+    "occluded": {
+      "name": "Occluded front",
+      "symbol": "Purple line with triangles and semicircles on the same side.",
+      "body": "The faster cold front has caught up with the warm front and lifted the warm air off the ground. There are cold and warm types; the warm type can hide embedded thunderstorms."
+    },
+    "general": "A front is the boundary zone between two air masses. As a front approaches, the pressure falls; after it passes, the pressure rises. The front's surface leans back over the cold air.",
+    "src": "FAA-H-8083-28B, §11.3"
+  },
+  "ch2": {
+    "title": "Front detective",
+    "short": "Read front symbols, see which way they move and what weather they bring.",
+    "learn": {
+      "lead": "A real-style chart: a deep low with an occluded front, a warm front and a cold front, and a high to the south-east. Tap a front or a station.",
+      "legend": "Front symbols",
+      "tapHint": "Tap a front line or a station on the chart.",
+      "stations": "Station reports",
+      "stationHelp": "Station plot: temperature top left, dew point bottom left, pressure top right (tenths of hPa, first digits dropped: 042 = 1004.2 hPa). The wind barb points to where the wind comes from: a half line is 5 kt, a full line 10 kt, a pennant 50 kt.",
+      "stationSrc": "FAA-H-8083-28B, §25.2.3.4",
+      "stationName": "Station {{id}}",
+      "temp": "Temperature",
+      "dew": "Dew point",
+      "spread": "Spread",
+      "cloudBase": "Estimated cloud base",
+      "phak": "PHAK rule",
+      "mgm": "MGM rule",
+      "cloudBaseDiff": "The two rules differ by {{v}}.",
+      "simplified": "The isobars kink at the fronts because the model adds a shallow trough along each front line."
+    },
+    "play": {
+      "intro": "Seven questions about this chart. Look at the symbols, the isobars and the stations.",
+      "qType": "What kind of front is the highlighted line?",
+      "qMove": "Which way is the highlighted cold front moving?",
+      "qPressure": "The cold front is about to reach station {{id}}. What does the barometer do as it approaches?",
+      "qWeather": "Station {{id}} lies ahead of the warm front. What weather is typical there?",
+      "qSector": "Which station is in the warm sector, between the warm and the cold front?",
+      "pFalls": "It falls",
+      "pRises": "It rises",
+      "pSteady": "It stays the same",
+      "wStratus": "A wide shield of layered cloud, steady rain, maybe fog",
+      "wShowers": "A narrow band of showers and thunderstorms",
+      "wClear": "Clear skies and light wind",
+      "explainMove": "Fronts move towards the side their symbols are on.",
+      "explainPressure": "Pressure falls as a front approaches and rises after it passes.",
+      "explainWeather": "The warm air rises slowly over the cold air ahead of a warm front, so the cloud and rain are wide and steady.",
+      "explainSector": "The warm sector is the wedge of warm air behind the warm front and ahead of the cold front."
+    }
+  },
+  "ch3": {
+    "title": "Life of a cyclone",
+    "short": "Five stages, from a quiet front to a dying low.",
+    "learn": {
+      "lead": "Many mid-latitude lows are born on a front. Move the slider to step through the five stages.",
+      "stage": "Stage {{n}} of 5",
+      "play": "Play the life cycle",
+      "pause": "Pause",
+      "src": "FAA-H-8083-28B, §11.4"
+    },
+    "stages": {
+      "s1": { "name": "Stationary front", "body": "Cold air to the north and warm air to the south meet along a front that hardly moves. The winds blow in opposite directions on each side." },
+      "s2": { "name": "Wave forms", "body": "A small disturbance bends the front into a wave. Pressure starts to fall at the crest: the warm front moves forward on one side and the cold front on the other." },
+      "s3": { "name": "Mature low", "body": "The low deepens and the isobars close round it. A warm sector of warm air sits between the warm front and the cold front." },
+      "s4": { "name": "Occlusion", "body": "The faster cold front catches the warm front and lifts the warm air off the ground. An occluded front grows from the centre outwards." },
+      "s5": { "name": "Dissipation", "body": "With the warm air cut off, the low fills: its pressure rises and the isobars spread out. The fronts weaken and fade." }
+    },
+    "play": {
+      "intro": "The five stages are shuffled. Tap them in order, from the first stage to the last.",
+      "picked": "{{n}} of 5 picked",
+      "undo": "Undo",
+      "result": "{{n}} of 5 in the right place.",
+      "correctOrder": "Correct order"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "role": "Role",
+    "language": "Language",
+    "cloudBase": "Cloud base rule",
+    "cbPhak": "PHAK",
+    "cbMgm": "MGM",
+    "cbBoth": "Both",
+    "cbDefault": "Default for my role",
+    "cbExplain": "Two sourced rules of thumb give different answers from the same numbers. PHAK (FAA) lets the dew point fall as the air rises: spread ÷ 2.5 °C × 1,000 ft (the book gives 4.4 °F per 1,000 ft). MGM uses only dry adiabatic cooling, 3 °C per 1,000 ft: spread ÷ 3 × 1,000 ft. Neither is the 'right' one.",
+    "cbSrcPhak": "FAA PHAK, chapter 12",
+    "cbSrcMgm": "MGM, Havacılık Meteorolojisi, p. 25",
+    "calc": "Try it",
+    "calcT": "Temperature (°C)",
+    "calcTd": "Dew point (°C)",
+    "reset": "Reset progress",
+    "resetDone": "Progress cleared."
+  },
+  "sources": {
+    "title": "Sources and licences",
+    "lead": "Every rule in the game comes from one of these. The model is a teaching aid and is simplified on purpose.",
+    "content": "Content sources",
+    "data": "Map data",
+    "code": "Code",
+    "faaAwh": "FAA-H-8083-28B Aviation Weather Handbook: wind and isobars (§10.3), fronts (§11.3), wave cyclones (§11.4), icing (§20), station plots (§25.2).",
+    "phak": "FAA Pilot's Handbook of Aeronautical Knowledge, chapter 12: cloud base from the temperature and dew point spread, standard pressure.",
+    "mgmAviation": "MGM, Havacılık Meteorolojisi: Turkish terms, cloud base with the dry adiabatic rate.",
+    "mgmGlossary": "MGM Meteoroloji Sözlüğü: Turkish front names.",
+    "beaufort": "Beaufort scale: MGM Bofor Rüzgâr Iskalası and the Met Office Beaufort wind force scale.",
+    "naturalEarth": "Coastlines: Natural Earth 1:50m land, public domain, via world-atlas (ISC).",
+    "license": "Code under the MIT licence. Texts and drawings under CC BY 4.0.",
+    "repo": "Source code on GitHub"
+  }
+}
