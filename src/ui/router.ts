@@ -1,26 +1,34 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'home' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'sandbox' | 'sources';
-const ROUTES: Route[] = ['home', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'sandbox', 'sources'];
+export const PAGES = ['home', 'course', 'practice', 'mission', 'daily', 'live', 'sandbox'] as const;
+export type Page = (typeof PAGES)[number];
+export interface Route {
+  page: Page;
+  /** the rest of the path: lesson id, mission and chart number, or a shared sandbox */
+  args: string[];
+}
 
-function parse(hash: string): Route {
-  const r = hash.replace(/^#\/?/, '') as Route;
-  return ROUTES.includes(r) ? r : 'home';
+/** Links to the first version of the game still lead somewhere sensible. */
+const OLD: Record<string, string> = { ch1: 'course/pressure', ch2: 'course/fronts', ch3: 'course/cyclone', ch4: 'mission', ch5: 'live', sources: 'home' };
+
+export function parseRoute(hash: string): Route {
+  let path = hash.replace(/^#\/?/, '');
+  path = OLD[path] ?? path;
+  const [page, ...args] = path.split('/').filter(Boolean);
+  return PAGES.includes(page as Page) ? { page: page as Page, args: args.map(decodeURIComponent) } : { page: 'home', args: [] };
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+  const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   useEffect(() => {
-    const on = () => {
-      setRoute(parse(window.location.hash));
-      window.scrollTo(0, 0);
-    };
+    const on = () => setRoute(parseRoute(window.location.hash));
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return route;
 }
 
-export function href(r: Route): string {
-  return r === 'home' ? '#/' : `#/${r}`;
-}
+export const href = (page: Page, ...args: (string | number)[]) => (page === 'home' ? '#/' : `#/${[page, ...args].join('/')}`);
+export const go = (page: Page, ...args: (string | number)[]) => {
+  window.location.hash = href(page, ...args);
+};

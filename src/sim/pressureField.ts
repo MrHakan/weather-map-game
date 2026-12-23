@@ -17,6 +17,12 @@ export interface PressureSystem {
   depth: number;
   /** e-folding radius of the Gaussian in km */
   sigma: number;
+  /** how much longer than wide the system is (1 = round) */
+  stretch?: number;
+  /** direction of the long axis, radians counter-clockwise from map east */
+  angle?: number;
+  /** a small bump that roughens the isobars; it gets no letter on the chart */
+  minor?: boolean;
 }
 
 /** A trough along a front: gives the isobars their kink at the front line. */
@@ -24,6 +30,19 @@ export interface Trough {
   points: Vec2[];
   depth: number; // hPa
   width: number; // km
+  /** bounding box of the points, [x0, y0, x1, y1]; lets far points skip the distance test */
+  box?: [number, number, number, number];
+}
+
+export function troughBox(points: Vec2[]): [number, number, number, number] {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of points) {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  }
+  return [x0, y0, x1, y1];
 }
 
 export function systemOffset(s: PressureSystem): number {
@@ -57,11 +76,21 @@ export function distToPolyline(px: number, py: number, pts: Vec2[]): number {
 export function pressureAt(x: number, y: number, systems: PressureSystem[], troughs: Trough[] = []): number {
   let p = BASE_P;
   for (const s of systems) {
-    const dx = x - s.x;
-    const dy = y - s.y;
+    let dx = x - s.x;
+    let dy = y - s.y;
+    if (s.stretch && s.stretch !== 1) {
+      const c = Math.cos(s.angle ?? 0);
+      const n = Math.sin(s.angle ?? 0);
+      const k = Math.sqrt(s.stretch);
+      [dx, dy] = [(dx * c + dy * n) / k, (-dx * n + dy * c) * k];
+    }
     p += systemOffset(s) * Math.exp(-(dx * dx + dy * dy) / (2 * s.sigma * s.sigma));
   }
   for (const t of troughs) {
+    if (t.box) {
+      const reach = t.width * 3.2;
+      if (x < t.box[0] - reach || y < t.box[1] - reach || x > t.box[2] + reach || y > t.box[3] + reach) continue;
+    }
     const d = distToPolyline(x, y, t.points);
     p -= t.depth * Math.exp(-(d * d) / (2 * t.width * t.width));
   }
@@ -110,6 +139,17 @@ export function sampleGrid(systems: PressureSystem[], troughs: Trough[] = [], nx
     }
   }
   return { nx, ny, x0, y0, dx, dy, values };
+}
+
+/** The same field on any window of the map: [west, south, width, height] in km. */
+export function sampleWindow(win: [number, number, number, number], nx: number, ny: number, systems: PressureSystem[], troughs: Trough[] = []): Grid {
+  const [wx, wy, w, h] = win;
+  const dx = w / (nx - 1);
+  const dy = h / (ny - 1);
+  const y0 = wy + h;
+  const values = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) values[j * nx + i] = pressureAt(wx + i * dx, y0 - j * dy, systems, troughs);
+  return { nx, ny, x0: wx, y0, dx, dy, values };
 }
 
 /** Bilinear sample of a grid at map coordinates. */

@@ -24,7 +24,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Unit tests (sim, scenarios, i18n, no hard-coded text)
+      - name: Unit tests (model, generators, missions, texts)
         run: npm test
       - name: Typecheck and build
         run: npm run build
