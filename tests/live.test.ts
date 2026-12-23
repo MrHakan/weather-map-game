@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { ageHours, decodeSky, FORECAST_HOURS, pressureAtHour, findCentres, isStale, LIVE_NX, LIVE_NY, LIVE_STEP_KM, livePoints, metarPlots, openMeteoUrl, parseOpenMeteo, upsample, type Metar } from '../src/data/live';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ageHours, decodeSky, FORECAST_HOURS, pressureAtHour, findCentres, isStale, loadLive, LIVE_NX, LIVE_NY, LIVE_STEP_KM, livePoints, metarPlots, openMeteoUrl, parseOpenMeteo, upsample, type Metar } from '../src/data/live';
 import { MAP_H, MAP_W, lonLatToMap, northAngleDeg } from '../src/sim/geo';
 
 const N = LIVE_NX * LIVE_NY;
@@ -102,6 +102,56 @@ describe('forecast steps', () => {
     const g = parseOpenMeteo(fakeOpenMeteo(() => 1013));
     expect(g.steps).toEqual([]);
     expect(pressureAtHour(g, 12)[0]).toBe(1013);
+  });
+});
+
+describe('loading', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  type Reply = 'stall' | number | object;
+  /** Answers each service as told; 'stall' never answers until the request is given up. */
+  function services(pressure: (forecast: boolean) => Reply, metar: Reply) {
+    const asked: string[] = [];
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => real(20));
+    vi.stubGlobal('fetch', (url: string, init?: { signal?: AbortSignal }) => {
+      const om = url.includes('open-meteo');
+      const forecast = url.includes('hourly=');
+      asked.push(om ? (forecast ? 'forecast' : 'analysis') : 'metar');
+      const reply = om ? pressure(forecast) : metar;
+      if (reply === 'stall') return new Promise((_, no) => init?.signal?.addEventListener('abort', () => no(init.signal!.reason)));
+      return Promise.resolve(typeof reply === 'number' ? new Response('{}', { status: reply }) : Response.json(reply));
+    });
+    return asked;
+  }
+  const grid = fakeOpenMeteo(() => 1013);
+
+  it('gives up when the pressure service does not answer, without asking twice', async () => {
+    const asked = services(() => 'stall', { stations: [] });
+    await expect(loadLive(true)).rejects.toMatchObject({ name: 'TimeoutError' });
+    expect(asked.sort()).toEqual(['forecast', 'metar']);
+  });
+
+  it('shows the chart even when the airport reports do not come', async () => {
+    services(() => grid, 'stall');
+    const r = await loadLive(true);
+    expect(r.metarError).toBe(true);
+    expect(r.data.grid.p).toHaveLength(N);
+  });
+
+  it('falls back to the analysis when the forecast request fails', async () => {
+    const asked = services((forecast) => (forecast ? 400 : grid), { stations: [] });
+    expect((await loadLive(true)).data.grid.steps).toEqual([]);
+    expect(asked).toContain('analysis');
+  });
+
+  it('does not ask again over the daily limit', async () => {
+    const asked = services(() => 429, { stations: [] });
+    await expect(loadLive(true)).rejects.toMatchObject({ status: 429 });
+    expect(asked).not.toContain('analysis');
   });
 });
 
