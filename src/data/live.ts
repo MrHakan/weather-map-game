@@ -20,6 +20,9 @@ export const STALE_HOURS = 2;
 export const CACHE_MINUTES = 30;
 export const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
 export const METAR_PROXY = 'https://weather-map-metar.mrhakan.workers.dev/metar';
+/** Give up on a service that does not answer, so the page can say so instead of waiting for ever. */
+export const PRESSURE_TIMEOUT_MS = 15_000;
+export const METAR_TIMEOUT_MS = 8_000;
 const CACHE_KEY = 'weather-map-game:live:v2';
 export const FORECAST_HOURS = 48;
 export const STEP_HOURS = 6;
@@ -280,15 +283,16 @@ function readCache(): LiveData | null {
 }
 
 async function getGrid(forecast: boolean): Promise<LiveGrid> {
-  const r = await fetch(openMeteoUrl(forecast));
+  const r = await fetch(openMeteoUrl(forecast), { signal: AbortSignal.timeout(PRESSURE_TIMEOUT_MS) });
   if (!r.ok) throw Object.assign(new Error(`open-meteo ${r.status}`), { status: r.status });
   return parseOpenMeteo(await r.json());
 }
 
 /** With the forecast when the service gives it, otherwise the analysis alone. */
 const fetchPressure = () =>
-  getGrid(true).catch((e: { status?: number }) => {
-    if (e.status === 429) throw e; // over the daily limit: asking again only makes it worse
+  getGrid(true).catch((e: { status?: number; name?: string }) => {
+    // over the daily limit or not answering: asking again only makes it worse
+    if (e.status === 429 || e.name === 'TimeoutError') throw e;
     return getGrid(false);
   });
 
@@ -299,7 +303,7 @@ export async function loadLive(force = false): Promise<{ data: LiveData; fromCac
   try {
     const [om, mt] = await Promise.allSettled([
       fetchPressure(),
-      fetch(METAR_PROXY).then((r) => {
+      fetch(METAR_PROXY, { signal: AbortSignal.timeout(METAR_TIMEOUT_MS) }).then((r) => {
         if (!r.ok) throw new Error(`metar ${r.status}`);
         return r.json() as Promise<{ stations: Metar[] }>;
       }),
