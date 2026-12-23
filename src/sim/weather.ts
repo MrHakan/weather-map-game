@@ -64,6 +64,8 @@ export interface WeatherSetup {
    * the band is towering cumulus; when absent the whole band is a Cb squall line.
    */
   cbCells?: CbCell[];
+  /** Cloud tops in ft; the defaults are the usual game values. */
+  tops?: { st?: number; tcu?: number; cu?: number };
   /** Sea-surface temperature, °C, for sea fog. Default: none (no sea fog). */
   sst?: (lat: number) => number;
 }
@@ -191,7 +193,7 @@ export function weatherAt(p: Vec2, fronts: Front[], setup: WeatherSetup, method:
     case 'warmSector':
       t = warm.t;
       td = warm.td;
-      clouds = [{ type: 'St', base: 0, top: 5000, cover: 'ovc' }];
+      clouds = [{ type: 'St', base: 0, top: setup.tops?.st ?? 5000, cover: 'ovc' }];
       precip = 'drizzle';
       visKm = 5;
       break;
@@ -205,7 +207,7 @@ export function weatherAt(p: Vec2, fronts: Front[], setup: WeatherSetup, method:
         precip = 'thunder';
         visKm = 3;
       } else {
-        clouds = [{ type: 'TCu', base: 0, top: 9500, cover: 'sct' }];
+        clouds = [{ type: 'TCu', base: 0, top: setup.tops?.tcu ?? 9500, cover: 'sct' }];
         precip = 'showers';
         visKm = 8;
       }
@@ -214,7 +216,7 @@ export function weatherAt(p: Vec2, fronts: Front[], setup: WeatherSetup, method:
     case 'postCold':
       t = cold.t;
       td = cold.td;
-      clouds = [{ type: 'Cu', base: 0, top: 7000, cover: 'sct' }];
+      clouds = [{ type: 'Cu', base: 0, top: setup.tops?.cu ?? 7000, cover: 'sct' }];
       precip = -dCold < POST_COLD_SHOWERS_KM ? 'showers' : 'none';
       visKm = 30;
       break;

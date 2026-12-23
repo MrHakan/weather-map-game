@@ -7,6 +7,9 @@ import { geoConicConformal } from 'd3-geo';
  */
 export const MAP_W = 7200; // km
 export const MAP_H = 4800; // km
+/** The coastlines reach this far, so a panel over the chart never uncovers the end of the map. */
+export const DRAW_W = 9600; // km
+export const DRAW_H = 6000; // km
 export const EARTH_RADIUS_KM = 6371;
 
 export const projection = geoConicConformal()
@@ -16,8 +19,8 @@ export const projection = geoConicConformal()
   .scale(EARTH_RADIUS_KM)
   .translate([0, 0])
   .clipExtent([
-    [-MAP_W / 2, -MAP_H / 2],
-    [MAP_W / 2, MAP_H / 2],
+    [-DRAW_W / 2, -DRAW_H / 2],
+    [DRAW_W / 2, DRAW_H / 2],
   ]);
 
 export type Vec2 = [number, number];

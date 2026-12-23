@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { parse } from '@babel/parser';
 import en from '../src/i18n/en.json';
 import tr from '../src/i18n/tr.json';
+import { lookup } from '../src/i18n';
+import { makeQuestion } from '../src/game/questions/make';
+import { SKILLS } from '../src/game/questions/types';
+import { COURSE } from '../src/game/course';
 
 function keys(obj: unknown, prefix = ''): string[] {
   if (obj === null || typeof obj !== 'object') return [prefix];
@@ -58,6 +62,34 @@ describe('i18n', () => {
       for (const m of code.matchAll(/\bt\(\s*`([a-zA-Z0-9_.]+)\.\$\{/g)) if (!prefixes.has(m[1])) missing.push(`${relative(SRC, f)}: ${m[1]}.*`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it('every text a question or mission can show exists in both languages', () => {
+    const missing = new Set<string>();
+    const check = (x: unknown): void => {
+      if (!x || typeof x !== 'object') return;
+      const o = x as { key?: unknown; vars?: Record<string, unknown> };
+      if (typeof o.key === 'string') {
+        for (const lang of ['en', 'tr'] as const) {
+          const text = lookup(lang, o.key);
+          if (text === undefined) missing.add(`${lang}: ${o.key}`);
+          else for (const p of placeholders(text)) if (!o.vars || !(p in o.vars)) missing.add(`${lang}: ${o.key} needs {{${p}}}`);
+        }
+        Object.values(o.vars ?? {}).forEach(check);
+      }
+    };
+    for (const skill of SKILLS) {
+      for (let seed = 1; seed <= 25; seed++) {
+        const q = makeQuestion(skill, seed);
+        [q.prompt, ...q.explain, ...(q.type === 'choice' ? q.options.map((o) => o.label) : [])].forEach(check);
+      }
+      check({ key: `skills.${skill}` });
+    }
+    for (const l of COURSE) {
+      for (const k of ['title', 'short', 'src', 'f1', 'f2', 'f3']) check({ key: `course.${l.id}.${k}` });
+      for (const s of l.steps) if (s.kind === 'task') for (const k of ['do', 'done']) check({ key: `course.${l.id}.${s.id}.${k}` });
+    }
+    expect([...missing]).toEqual([]);
   });
 });
 

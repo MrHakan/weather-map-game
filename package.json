@@ -1,9 +1,9 @@
 {
   "name": "weather-map-game",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Learn to read surface pressure charts by playing. Roles for pilots, mariners and the curious. Turkish and English.",
+  "description": "Learn to read surface pressure charts by working on them: a course, endless practice, missions, a chart of the day and live data. Turkish and English.",
   "license": "MIT",
   "author": "MrHakan",
   "repository": {
@@ -19,19 +19,17 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "land": "node scripts/build-land.ts",
+    "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "10.7.9",
-    "@react-three/fiber": "9.8.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/national-park": "^5.3.1",
+    "@fontsource-variable/spline-sans-mono": "^5.3.1",
     "d3-geo": "3.1.2",
-    "i18next": "27.2.12",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-i18next": "18.0.3",
-    "three": "0.187.0",
-    "topojson-client": "3.1.0",
-    "world-atlas": "2.0.2",
     "zustand": "5.1.0"
   },
   "devDependencies": {
@@ -39,12 +37,13 @@
     "@types/d3-geo": "3.1.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.187.0",
     "@types/topojson-client": "3.1.5",
     "@vitejs/plugin-react": "6.3.1",
     "playwright": "1.66.0",
+    "topojson-client": "3.1.0",
     "typescript": "7.0.2",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "world-atlas": "2.0.2"
   }
 }

@@ -1,62 +1,86 @@
-import { lazy, Suspense, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useStore } from './game/store';
+import { lazy, Suspense, useLayoutEffect, useMemo, useState } from 'react';
+import glossary from './i18n/glossary.json';
+import { applyTheme, DAY, NIGHT } from './chart/theme';
+import { forceOf, useStore, xpForForce } from './game/store';
+import { useT } from './i18n';
+import { ThemeContext, useMedia } from './ui/env';
+import { Icon } from './ui/Icon';
 import { href, useRoute } from './ui/router';
-import { Home, RoleSelect, Sources } from './ui/Pages';
-import { SettingsDialog } from './ui/Settings';
+import { Home } from './pages/Home';
+import { Settings } from './pages/Settings';
 
-const Chapter1 = lazy(() => import('./chapters/Chapter1'));
-const Chapter2 = lazy(() => import('./chapters/Chapter2'));
-const Chapter3 = lazy(() => import('./chapters/Chapter3'));
-const Chapter4 = lazy(() => import('./chapters/Chapter4'));
-const Chapter5 = lazy(() => import('./chapters/Chapter5'));
-const Sandbox = lazy(() => import('./chapters/Sandbox'));
+const Course = lazy(() => import('./pages/Course'));
+const Practice = lazy(() => import('./pages/Practice'));
+const Mission = lazy(() => import('./pages/Mission'));
+const Daily = lazy(() => import('./pages/Daily'));
+const Live = lazy(() => import('./pages/Live'));
+const Sandbox = lazy(() => import('./pages/Sandbox'));
+const Key = lazy(() => import('./pages/Key').then((m) => ({ default: m.Key })));
 
 export default function App() {
-  const { t } = useTranslation();
-  const role = useStore((s) => s.role);
-  const route = useRoute();
-  const [settings, setSettings] = useState(false);
+  const t = useT();
+  const { page, args } = useRoute();
+  const pref = useStore((s) => s.theme);
+  const xp = useStore((s) => s.xp);
+  const lang = useStore((s) => s.lang);
+  const dark = useMedia('(prefers-color-scheme: dark)');
+  const theme = useMemo(() => (pref === 'night' || (pref === 'auto' && dark) ? NIGHT : DAY), [pref, dark]);
+  const [open, setOpen] = useState<'key' | 'settings' | null>(null);
 
-  let page;
-  if (!role) page = <RoleSelect />;
-  else if (route === 'ch1') page = <Chapter1 />;
-  else if (route === 'ch2') page = <Chapter2 />;
-  else if (route === 'ch3') page = <Chapter3 />;
-  else if (route === 'ch4') page = <Chapter4 />;
-  else if (route === 'ch5') page = <Chapter5 />;
-  else if (route === 'sandbox') page = <Sandbox />;
-  else if (route === 'sources') page = <Sources />;
-  else page = <Home />;
+  useLayoutEffect(() => {
+    applyTheme(theme, document.documentElement);
+    document.documentElement.style.colorScheme = theme === NIGHT ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.sea);
+  }, [theme]);
+
+  const force = forceOf(xp);
+  const need = xpForForce(force + 1);
+  const rank = glossary.beaufort[force][lang];
+  const up = page === 'course' && args[0] ? 'course' : page === 'mission' && args[0] ? 'mission' : 'home';
 
   return (
-    <div className="app">
-      <a className="skip" href="#main">
-        {t('app.skip')}
-      </a>
-      {role && (
-        <header className="topbar">
-          <a className="brand" href={href('home')}>
-            {t('app.name')}
-          </a>
-          <span className="role-badge" data-testid="role-badge">
-            {t(`roles.${role}.name`)}
+    <ThemeContext value={theme}>
+      <div className="app" data-page={page}>
+        <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+          {t('app.skip')}
+        </a>
+        <main id="main" tabIndex={-1}>
+          <Suspense fallback={<div className="wait" />}>
+            {page === 'home' && <Home />}
+            {page === 'course' && <Course lessonId={args[0]} />}
+            {page === 'practice' && <Practice />}
+            {page === 'mission' && <Mission id={args[0]} seedText={args[1]} />}
+            {page === 'daily' && <Daily />}
+            {page === 'live' && <Live />}
+            {page === 'sandbox' && <Sandbox shared={args[0]} />}
+          </Suspense>
+        </main>
+        <header className="bar">
+          {page !== 'home' && (
+            <a className="tool" href={href(up)} data-testid="back">
+              <Icon name="back" />
+              <span>{t(up === 'home' ? 'common.home' : `home.${up}`)}</span>
+            </a>
+          )}
+          <span className="bar-gap" />
+          <span className="rank" title={force < 12 ? t('rank.next', { n: need - xp, f: force + 1 }) : undefined} data-testid="rank" data-xp={xp}>
+            <b>{t('units.force', { n: force })}</b>
+            <span>{rank}</span>
           </span>
-          <nav className="topnav">
-            <a href={href('sources')}>{t('common.sources')}</a>
-            <button type="button" className="btn btn-ghost" onClick={() => setSettings(true)} data-testid="open-settings">
-              {t('common.settings')}
-            </button>
-          </nav>
+          <button type="button" className="tool" onClick={() => setOpen('key')} data-testid="open-key">
+            <Icon name="key" />
+            <span>{t('key.title')}</span>
+          </button>
+          <button type="button" className="tool" onClick={() => setOpen('settings')} aria-label={t('settings.title')} data-testid="open-settings">
+            <Icon name="gear" />
+          </button>
         </header>
-      )}
-      <main id="main">
-        <Suspense fallback={<div className="loading" />}>{page}</Suspense>
-      </main>
-      <footer className="footer">
-        <p data-testid="disclaimer">{t('app.disclaimer')}</p>
-      </footer>
-      {settings && <SettingsDialog onClose={() => setSettings(false)} />}
-    </div>
+        <p className="disclaimer" data-testid="disclaimer">
+          {t('app.disclaimer')}
+        </p>
+        <Suspense fallback={null}>{open === 'key' && <Key onClose={() => setOpen(null)} />}</Suspense>
+        {open === 'settings' && <Settings onClose={() => setOpen(null)} />}
+      </div>
+    </ThemeContext>
   );
 }

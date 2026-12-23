@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageHours, findCentres, isStale, LIVE_NX, LIVE_NY, LIVE_STEP_KM, livePoints, metarPlots, openMeteoUrl, parseOpenMeteo, upsample, type Metar } from '../src/data/live';
+import { ageHours, decodeSky, FORECAST_HOURS, pressureAtHour, findCentres, isStale, LIVE_NX, LIVE_NY, LIVE_STEP_KM, livePoints, metarPlots, openMeteoUrl, parseOpenMeteo, upsample, type Metar } from '../src/data/live';
 import { MAP_H, MAP_W, lonLatToMap, northAngleDeg } from '../src/sim/geo';
 
 const N = LIVE_NX * LIVE_NY;
@@ -69,6 +69,54 @@ describe('live grid', () => {
     expect(isStale('2026-12-11T15:00', now)).toBe(true);
     expect(isStale('2026-12-11T17:00', now)).toBe(false);
     expect(isStale('2026-12-11T17:00Z', now)).toBe(false);
+  });
+});
+
+describe('forecast steps', () => {
+  const withHours = (stepH: number) =>
+    fakeOpenMeteo(() => 1000).map((pt) => {
+      const n = FORECAST_HOURS / stepH + 1;
+      const t0 = Date.parse('2026-12-11T15:00Z');
+      return { ...pt, hourly: { time: Array.from({ length: n }, (_, k) => new Date(t0 + k * stepH * 3600_000).toISOString().slice(0, 16)), pressure_msl: Array.from({ length: n }, (_, k) => 1000 + k * stepH) } };
+    });
+
+  it('asks for 48 hours in 6-hour steps, or for the analysis alone', () => {
+    const q = new URL(openMeteoUrl()).searchParams;
+    expect(q.get('hourly')).toBe('pressure_msl');
+    expect(q.get('temporal_resolution')).toBe('hourly_6');
+    expect(new URL(openMeteoUrl(false)).searchParams.has('hourly')).toBe(false);
+  });
+
+  it('picks the 6-hour steps whether the service answers in 6-hour or 1-hour steps', () => {
+    for (const step of [1, 6]) {
+      const g = parseOpenMeteo(withHours(step));
+      expect(g.steps.map((s) => s.h)).toEqual([6, 12, 18, 24, 30, 36, 42, 48]);
+      expect(pressureAtHour(g, 0)[0]).toBe(1000);
+      expect(pressureAtHour(g, 9)[0]).toBeCloseTo(1009);
+      expect(pressureAtHour(g, 48)[0]).toBe(1048);
+      expect(pressureAtHour(g, 99)[0]).toBe(1048);
+    }
+  });
+
+  it('works without a forecast', () => {
+    const g = parseOpenMeteo(fakeOpenMeteo(() => 1013));
+    expect(g.steps).toEqual([]);
+    expect(pressureAtHour(g, 12)[0]).toBe(1013);
+  });
+});
+
+describe('sky and weather from the METAR text', () => {
+  it.each([
+    ['METAR LTFM 111550Z 23014KT 9999 BKN012 OVC030 09/06 Q1002', 8, 'none'],
+    ['METAR EGLL 111550Z 23014KT CAVOK 09/06 Q1002', 0, 'none'],
+    ['METAR LFPG 111550Z 23014KT 4000 -RA SCT010 09/06 Q1002', 4, 'rain'],
+    ['METAR LEMD 111550Z 23014KT 4000 +TSRA FEW020CB 09/06 Q1002', 2, 'thunder'],
+    ['METAR ENGM 111550Z 23014KT 4000 -SHSN VV001 M02/M03 Q1002', 8, 'snow'],
+    ['METAR LTAC 111550Z 00000KT 0200 FG VV001 01/01 Q1030', 8, 'fog'],
+    ['METAR EIDW 111550Z 23014KT 9999 VCSH 09/06 Q1002', -1, 'none'],
+    ['METAR EPWA 111550Z 23014KT 9999 FEW020 09/06 Q1002 TEMPO SHRA BKN010', 2, 'none'],
+  ])('%s', (raw, okta, mark) => {
+    expect(decodeSky(raw)).toEqual({ okta, mark });
   });
 });
 

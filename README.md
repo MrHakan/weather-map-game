@@ -1,64 +1,79 @@
 # Weather Map Game · Hava Haritası Oyunu
 
-Learn to read a surface pressure chart by playing: isobars, highs and lows, wind, fronts, station plots,
-cloud base and the life of a mid-latitude low. Pick a role — **Pilot**, **Mariner** or **Curious** — and the
-game uses that role's units (kt/ft, kt/Beaufort, km/h). Turkish and English.
+Learn to read a surface pressure chart by working on one. You drag lows and highs, draw missing fronts from
+station reports, time a passage behind a gale and find the gap between two thunderstorms. In Turkish and English.
 
-Play: https://mrhakan.github.io/weather-map-game/
+**Play: https://mrhakan.github.io/weather-map-game/** (works offline after the first visit, and installs on a phone)
 
-Educational game, not a flight or voyage briefing. The weather model is simplified.
+![The home chart: the isobars round one low are the menu](docs/home.webp)
 
-## Chapters
+> Educational game with a simplified weather model. Not a flight or voyage briefing.
 
-| # | Chapter | Learn | Play |
-|---|---|---|---|
-| 1 | Pressure lab | Drag an L and an H; isobars, wind and a 3D "pressure surface" update live | Draw the surface wind at a point (10° over sea, 10–45° over land) |
-| 2 | Front detective | Tap fronts and station plots; cloud base by the FAA PHAK and MGM rules | Seven questions: front types, motion, pressure tendency, weather, warm sector |
-| 3 | Life of a cyclone | Five stages of a frontal low on a slider | Put five shuffled charts in order |
-| 4 | Role task | Briefing for the chosen role | **Pilot:** route and altitude through a cold front with Cb cells, VFR/IFR (SERA.5001), icing and a cross-section. **Mariner:** route and departure time across Biscay ahead of a moving gale (Beaufort, sea fog, squalls). **Curious:** 24-hour forecast for three Turkish towns |
-| 5 | Today's chart | The real chart for now: isobars from Open-Meteo, METAR station plots, an "old data" warning after 2 h | Find the deepest low |
-| – | Sandbox | Add and drag highs and lows, change depth and size, give a low its fronts, run time and read the weather at any point | No score |
+## What is in it
+
+| | |
+|---|---|
+| **Course** | Six short lessons: pressure, wind, station reports, fronts, the life of a low, weather round a low. Each rule is learnt by moving the weather yourself, then checked with questions. |
+| **Practice** | Twelve skills, each with its own question generator. Every question comes with a chart made for it; a mixed round asks more of what you find hard. |
+| **Missions** | *Passage*: when to sail and which way round the gale. *Flight*: a gap in the squall line and a level without ice. *Forecast*: tomorrow's weather in three towns. Every chart number is a new situation, and your score is compared with the best plan the game's own solver found. |
+| **Chart of the day** | Five questions, one try each, the same for everyone. |
+| **Live chart** | Real pressure (Open-Meteo) with the next 48 hours, and real METARs. Draw your own fronts on it. |
+| **Sandbox** | Build a situation, let time run, share it as a link. |
+
+Any chart can be bent to 3D: the sheet takes the shape of the pressure, so lows become bowls and highs become hills.
+
+| | |
+|---|---|
+| ![Planning a passage round a gale](docs/voyage.webp) | ![Finding a front in the station reports](docs/draw.webp) |
+| ![The chart bent to the shape of the pressure](docs/tilt.webp) | |
+
+Pick **Pilot**, **Mariner** or **Curious** to get units you are used to (kt and ft, kt and Beaufort, km/h and m).
 
 ## Run
 
 ```sh
 npm ci
 npm run dev           # http://localhost:5173/weather-map-game/
-npm test              # unit tests: model, scenarios, i18n parity, no hard-coded UI text
+npm test              # unit tests: model, generators, missions, course, texts
 npm run build         # typecheck + production build in dist/
-npm run test:browser  # Playwright flow test against dist/ (BROWSER_EXECUTABLE_PATH=… to use a local Chrome)
+npm run test:browser  # browser flows against dist/ (BROWSER_EXECUTABLE_PATH=… for a local Chrome)
 ```
 
-The METAR proxy deploys with `cd worker && npx wrangler deploy` (Cloudflare account needed).
-
-`scripts/build-land.ts` regenerates `src/map2d/land.json` (Natural Earth 50 m land, pre-projected).
+`npm run test:browser -- voyage flight` runs single flows. `npm run land` rebuilds the coastlines and
+`npm run icons` the app icons. The METAR proxy deploys with `cd worker && npx wrangler deploy`.
 
 ## How it works
 
-- **Stack:** Vite, React, TypeScript, three.js via @react-three/fiber and drei, zustand (settings in
-  localStorage), i18next, d3-geo.
-- **Map:** Lambert conformal conic (standard parallels 35° and 65° N) over the North Atlantic, Europe and
-  Turkey, in kilometres.
-- **Pressure model:** bell-shaped highs and lows added to 1013 hPa, plus a shallow trough along each front so
-  the isobars kink there. Isobars every 4 hPa by marching squares.
-- **Wind:** geostrophic wind from the pressure gradient, slowed and turned towards low pressure near the
-  surface (about 10° over sea, 30° over land).
-- **Cloud base:** FAA PHAK (spread ÷ 4.4 °F per 1000 ft, ≈ 2.5 °C) and MGM (spread × 1000 ft ÷ 3 °C). The role
-  picks a default (pilots see both); Settings can override it.
-- **Point weather:** a teaching model of a frontal wave (FAA-H-8083-28B ch. 11): the zone (ahead of the warm
-  front, warm sector, cold front …) sets cloud layers, precipitation and visibility; Cu base from the spread.
-- **Live data (chapter 5):** the browser asks Open-Meteo for 425 points (300 km grid) in one request and caches
-  the answer for 30 minutes. METAR comes through `worker/`, a small Cloudflare Worker that only forwards
-  aviationweather.gov (which has no CORS) with a 10-minute edge cache. No scheduled jobs and no data in the repo.
-- **Text:** every string lives in `src/i18n/en.json` and `tr.json`; a unit test fails on literal text in JSX
-  and on missing or mismatched keys.
+```text
+src/sim/     the weather: pressure, isobars, wind, fronts, cyclone life, point weather (no DOM, unit-tested)
+src/chart/   drawing: canvas chart, camera, wind streaks, pencil shading, the WebGL sheet
+src/game/    questions, course, missions and their solvers, daily chart, sandbox, saved progress
+src/pages/   one file per screen
+src/ui/      panel, controls, units, routing
+src/i18n/    every visible text, in en.json and tr.json
+```
+
+- **Stack:** Vite, React, TypeScript, zustand, d3-geo. The 3D sheet is plain WebGL 2.
+- **Map:** Lambert conformal conic (standard parallels 35° and 65° N), in kilometres. Natural Earth 1:10m coast.
+- **Pressure:** bell-shaped highs and lows round 1013 hPa, plus a shallow trough under each front, so the isobars
+  kink there. Isobars every 4 hPa by marching squares.
+- **Lows** live one continuous life from stationary front to dissipation. The five textbook stages are key frames.
+- **Wind:** geostrophic wind from the pressure gradient, slowed and turned towards low pressure near the surface
+  (about 10° over sea, 30° over land).
+- **Point weather:** a teaching model of a frontal wave. The zone a point is in sets cloud, rain and visibility.
+- **Everything is seeded:** the same number gives the same chart. Generators reject charts where the answer would be
+  a matter of opinion, and the tests check the answers against the model.
+- **Colour means something:** red for warm fronts, lows and danger, blue for cold fronts and highs, violet for
+  occlusions, green for rain, yellow for fog. The interface itself is ink only.
+- **Live data:** 425 points in one request, kept for 30 minutes in the browser. METARs come through `worker/`, a small
+  Cloudflare Worker, because aviationweather.gov sends no CORS headers. Nothing is stored in the repo.
 
 ## Sources
 
-FAA Aviation Weather Handbook (FAA-H-8083-28B), FAA Pilot's Handbook of Aeronautical Knowledge ch. 12,
-MGM *Havacılık Meteorolojisi* and glossary, MGM and Met Office Beaufort scales. Coastlines: Natural Earth.
-EASA SERA.5001 (VMC minima). Live data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and NOAA Aviation
-Weather Center METAR. The in-game Sources page lists them with the sections used.
+FAA Aviation Weather Handbook (FAA-H-8083-28B), FAA Pilot's Handbook of Aeronautical Knowledge ch. 12, Bowditch
+(*The American Practical Navigator*), MGM *Havacılık Meteorolojisi* and glossary, MGM and Met Office Beaufort scales,
+EASA SERA.5001. Coastlines: Natural Earth. Live data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and NOAA
+Aviation Weather Center. The Legend in the game lists them with the sections used.
 
 ## Owner
 
